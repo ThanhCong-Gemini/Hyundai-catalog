@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Catalog Ảnh Xe Hyundai</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --primary: #002c5f; --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header { background: var(--primary); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    header p { margin: 3px 0 0; font-size: 12px; opacity: 0.85; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 10px 0 6px; text-transform: uppercase; }
+    label:first-child { margin-top: 0; }
+    select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; color: var(--text); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 7px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { flex: 1; text-align: center; padding: 9px; border-radius: 8px; background: #e2e8f0; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--primary); color: #fff; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; background: #e2e8f0; cursor: pointer; }
+    .empty { text-align: center; padding: 28px 12px; color: #64748b; font-size: 14px; }
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 12px; display: flex; gap: 8px; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 30; }
+    .btn { flex: 1; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn-copy { background: #e2e8f0; color: var(--text); }
+    .btn-zalo { background: #0068ff; color: #fff; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 50; align-items: center; justify-content: center; flex-direction: column; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal img { max-width: 100%; max-height: 82vh; border-radius: 8px; }
+    .modal-close { margin-top: 14px; padding: 8px 20px; background: #fff; color: #000; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Hyundai Catalog</h1>
+    <p id="subtitle">Đang tải dữ liệu xe và hình ảnh...</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <label>1. Chọn dòng xe</label>
+      <select id="dongXe" onchange="onModelChange()"></select>
+
+      <label>2. Chọn phiên bản</label>
+      <select id="phienBan" onchange="onVersionChange()"></select>
+
+      <label>3. Chọn màu ngoại thất</label>
+      <div class="chips" id="colorChips"></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabAll" onclick="setTab('all')">Tất cả ảnh</div>
+      <div class="tab" id="tabExt" onclick="setTab('ext')">Ngoại thất</div>
+      <div class="tab" id="tabInt" onclick="setTab('int')">Nội thất</div>
+    </div>
+
+    <div id="galleryWrap" class="gallery"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn btn-copy" onclick="copyShareLink()">📋 Copy link gửi khách</button>
+    <a class="btn btn-zalo" id="btnZalo" href="#" target="_blank">💬 Nhắn Zalo tư vấn</a>
+  </div>
+
+  <div class="modal" id="imgModal" onclick="closeModal()">
+    <img id="modalImg" src="" alt="Xem ảnh lớn">
+    <button class="modal-close">Đóng (nhấn giữ ảnh để lưu)</button>
+  </div>
+
+  <script>
+    // Đường link API từ Google Apps Script của bạn
+    const API_URL = "https://script.google.com/macros/s/AKfycbyAxDfJvzgXkd2S8CsyGB3RBZ1ERXXs5t6pNW9wNXUJdNtghUBhYFL54b7Ir14T9HK1/exec?action=api";
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    let db = { sale: {}, cars: [], photos: [] };
+    let selectedColor = "";
+    let currentTab = "all";
+
+    async function init() {
+      try {
+        const res = await fetch(API_URL);
+        db = await res.json();
+
+        document.getElementById("title").innerText = "Kho Ảnh Hyundai — " + (db.sale.hoTen || "Tư vấn bán hàng");
+        document.getElementById("subtitle").innerText = "Hotline: " + (db.sale.sdt || "");
+        if (db.sale.zalo) document.getElementById("btnZalo").href = db.sale.zalo;
+
+        const models = [...new Set(db.cars.map(c => c.dongXe))];
+        const sel = document.getElementById("dongXe");
+        sel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join("");
+
+        // Đọc tham số từ link (VD: ?xe=Tucson&ban=Hybrid&mau=Trắng)
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("xe") && models.includes(params.get("xe"))) sel.value = params.get("xe");
+
+        onModelChange(params.get("ban"), params.get("mau"));
+      } catch (err) {
+        document.getElementById("subtitle").innerText = "Không tải được dữ liệu. Hãy thử tải lại trang.";
+      }
+    }
+
+    function onModelChange(preVersion, preColor) {
+      const m = document.getElementById("dongXe").value;
+      const versions = db.cars.filter(c => c.dongXe === m);
+      const selV = document.getElementById("phienBan");
+      selV.innerHTML = versions.map(v => `<option value="${v.phienBan}">${v.phienBan}</option>`).join("");
+      if (preVersion && versions.some(v => v.phienBan === preVersion)) selV.value = preVersion;
+      onVersionChange(preColor);
+    }
+
+    function onVersionChange(preColor) {
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+      const found = db.cars.find(c => c.dongXe === m && c.phienBan === v);
+      const colors = found ? found.mauSac : [];
+      selectedColor = (preColor && colors.includes(preColor)) ? preColor : (colors[0] || "");
+      renderColors(colors);
+      renderGallery();
+    }
+
+    function renderColors(colors) {
+      const wrap = document.getElementById("colorChips");
+      wrap.innerHTML = colors.map(c =>
+        `<div class="chip ${c === selectedColor ? 'active' : ''}" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${c}</div>`
+      ).join("");
+    }
+
+    function selectColor(c) {
+      selectedColor = c;
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+      const found = db.cars.find(x => x.dongXe === m && x.phienBan === v);
+      renderColors(found ? found.mauSac : []);
+      renderGallery();
+    }
+
+    function setTab(t) {
+      currentTab = t;
+      document.getElementById("tabAll").classList.toggle("active", t === "all");
+      document.getElementById("tabExt").classList.toggle("active", t === "ext");
+      document.getElementById("tabInt").classList.toggle("active", t === "int");
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+      const list = db.photos.filter(p => {
+        if (p.dongXe !== m || p.phienBan !== v) return false;
+        if (currentTab === "ext") return p.loai === "Ngoại thất" && p.mau === selectedColor;
+        if (currentTab === "int") return p.loai === "Nội thất";
+        return (p.loai === "Ngoại thất" && p.mau === selectedColor) || p.loai === "Nội thất";
+      });
+
+      const wrap = document.getElementById("galleryWrap");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="empty" style="grid-column:1/-1">Chưa có ảnh cho <b>${m} ${v} — ${selectedColor}</b>.<br>Hãy nạp ảnh từ Web App trên điện thoại.</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map(p => `<img src="${p.url}" loading="lazy" onclick="openModal('${p.url}')">`).join("");
+    }
+
+    function openModal(url) {
+      document.getElementById("modalImg").src = url;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("imgModal").classList.remove("open");
+    }
+
+    function copyShareLink() {
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+      const base = window.location.origin + window.location.pathname;
+      const shareUrl = `${base}?xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}&mau=${encodeURIComponent(selectedColor)}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert("Đã sao chép link xem ảnh " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
