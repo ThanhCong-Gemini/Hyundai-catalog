@@ -74,7 +74,6 @@
   </div>
 
   <script>
-    // Đường link API từ Google Apps Script của bạn
     const API_URL = "https://script.google.com/macros/s/AKfycbyAxDfJvzgXkd2S8CsyGB3RBZ1ERXXs5t6pNW9wNXUJdNtghUBhYFL54b7Ir14T9HK1/exec?action=api";
 
     if (window.Telegram && window.Telegram.WebApp) {
@@ -93,28 +92,11 @@
 
         document.getElementById("title").innerText = "Kho Ảnh Hyundai — " + (db.sale.hoTen || "Tư vấn bán hàng");
         document.getElementById("subtitle").innerText = "Hotline: " + (db.sale.sdt || "");
-           function openZalo() {
-      let raw = (db.sale.zalo || db.sale.sdt || "").trim();
-      if (!raw) return alert("Chưa cấu hình Link Zalo trong Google Sheets.");
-
-      // Tự chuẩn hóa nếu bạn chỉ điền SĐT hoặc có dấu chấm/khoảng trắng
-      let url = raw.startsWith("http")
-        ? raw.replace(/\s+/g, "")
-        : "https://zalo.me/" + raw.replace(/[^0-9]/g, "");
-
-      // Nếu đang mở trong Telegram Mini App -> dùng lệnh mở app ngoài của Telegram
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
-        window.Telegram.WebApp.openLink(url);
-      } else {
-        window.location.href = url;
-      }
-    }
 
         const models = [...new Set(db.cars.map(c => c.dongXe))];
         const sel = document.getElementById("dongXe");
         sel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join("");
 
-        // Đọc tham số từ link (VD: ?xe=Tucson&ban=Hybrid&mau=Trắng)
         const params = new URLSearchParams(window.location.search);
         if (params.get("xe") && models.includes(params.get("xe"))) sel.value = params.get("xe");
 
@@ -202,6 +184,21 @@
       navigator.clipboard.writeText(shareUrl).then(() => {
         alert("Đã sao chép link xem ảnh " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
       });
+    }
+
+    function openZalo() {
+      let raw = (db.sale.zalo || db.sale.sdt || "").trim();
+      if (!raw) return alert("Chưa cấu hình Link Zalo trong Google Sheets.");
+
+      let url = raw.startsWith("http")
+        ? raw.replace(/\s+/g, "")
+        : "https://zalo.me/" + raw.replace(/[^0-9]/g, "");
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown") {
+        window.Telegram.WebApp.openLink(url);
+      } else {
+        window.location.href = url;
+      }
     }
 
     init();
