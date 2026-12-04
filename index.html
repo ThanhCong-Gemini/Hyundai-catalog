@@ -93,7 +93,22 @@
 
         document.getElementById("title").innerText = "Kho Ảnh Hyundai — " + (db.sale.hoTen || "Tư vấn bán hàng");
         document.getElementById("subtitle").innerText = "Hotline: " + (db.sale.sdt || "");
-        if (db.sale.zalo) document.getElementById("btnZalo").href = db.sale.zalo;
+           function openZalo() {
+      let raw = (db.sale.zalo || db.sale.sdt || "").trim();
+      if (!raw) return alert("Chưa cấu hình Link Zalo trong Google Sheets.");
+
+      // Tự chuẩn hóa nếu bạn chỉ điền SĐT hoặc có dấu chấm/khoảng trắng
+      let url = raw.startsWith("http")
+        ? raw.replace(/\s+/g, "")
+        : "https://zalo.me/" + raw.replace(/[^0-9]/g, "");
+
+      // Nếu đang mở trong Telegram Mini App -> dùng lệnh mở app ngoài của Telegram
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+        window.Telegram.WebApp.openLink(url);
+      } else {
+        window.location.href = url;
+      }
+    }
 
         const models = [...new Set(db.cars.map(c => c.dongXe))];
         const sel = document.getElementById("dongXe");
