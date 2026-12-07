@@ -16,7 +16,7 @@
     .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 10px 0 6px; text-transform: uppercase; }
     label:first-child { margin-top: 0; }
-    select, input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; color: var(--text); }
+    select, input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; color: var(--text); }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { padding: 7px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -27,11 +27,12 @@
     .price-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .price-val { font-size: 19px; font-weight: 800; color: #c81e1e; }
     .promo-tag { margin-top: 6px; font-size: 13px; color: #0f5132; background: #e8f5e9; padding: 6px 10px; border-radius: 8px; line-height: 1.4; }
-    .spec-jump { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--primary); text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
+    .summary-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+    .spec-jump { display: inline-block; font-size: 13px; font-weight: 600; color: var(--primary); text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
 
-    /* Thanh tab */
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tab { flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px; background: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    /* Thanh tab (5 tab gọn trên mobile) */
+    .tabs { display: flex; gap: 5px; margin-bottom: 12px; }
+    .tab { flex: 1; text-align: center; padding: 9px 2px; border-radius: 8px; background: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .tab.active { background: var(--primary); color: #fff; }
 
     /* Thư viện ảnh */
@@ -46,7 +47,7 @@
     .spec-key { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .spec-val { font-size: 14px; color: var(--text); line-height: 1.5; }
     .feature-list { margin: 4px 0 0; padding-left: 0; list-style: none; }
-    .feature-list li { position: relative; padding-left: 20px; margin-bottom: 6px; font-size: 14px; line-height: 1.45; }
+    .feature-list li { position: relative; padding-left: 18px; margin-bottom: 6px; font-size: 13.5px; line-height: 1.4; }
     .feature-list li::before { content: "✓"; position: absolute; left: 0; color: var(--primary); font-weight: 800; }
     .btn-brochure { display: block; width: 100%; margin-top: 12px; padding: 11px; text-align: center; background: #f1f5f9; color: var(--primary); border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
 
@@ -63,6 +64,33 @@
     .res-highlight .res-line { padding: 3px 0; font-weight: 600; color: #002c5f; }
     .calc-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
     .btn-copy-est { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+    /* Giao diện So sánh 2 xe */
+    .compare-panel { display: none; }
+    .cmp-mode-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .cmp-mode-btn { flex: 1; padding: 8px 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 12.5px; font-weight: 600; color: #334155; cursor: pointer; }
+    .cmp-mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cmp-selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .cmp-col-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .cmp-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px; margin-bottom: 6px; }
+    .badge-a { background: #dbeafe; color: #1e40af; }
+    .badge-b { background: #fef3c7; color: #92400e; }
+    .cmp-col-box select { margin-bottom: 6px; font-size: 13px; padding: 8px; }
+    .cmp-col-box select:last-child { margin-bottom: 0; }
+    .cmp-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .cmp-tools select { flex: 1; font-size: 13px; padding: 8px 10px; }
+    .btn-swap { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    .cmp-diff-banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #1e3a8a; line-height: 1.45; }
+    .cmp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .cmp-table th, .cmp-table td { padding: 9px 7px; border-bottom: 1px solid #e2e8f0; vertical-align: top; font-size: 12.5px; line-height: 1.45; word-wrap: break-word; }
+    .cmp-table th { background: #f1f5f9; font-size: 11.5px; text-transform: uppercase; color: #475569; text-align: left; }
+    .cmp-section-row td { background: #f8fafc; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); padding: 6px 8px; letter-spacing: 0.3px; }
+    .cmp-thumb { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; background: #e2e8f0; display: block; margin-bottom: 6px; }
+    .cmp-no-img { width: 100%; aspect-ratio: 4/3; border-radius: 6px; background: #f1f5f9; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 11px; margin-bottom: 6px; text-align: center; padding: 6px; }
+    .cmp-car-name { font-weight: 700; color: var(--primary); font-size: 13px; }
+    .cmp-price { font-weight: 800; color: #c81e1e; font-size: 14px; }
+    .cmp-feat-unique { background: #fef9c3; padding: 1px 4px; border-radius: 4px; font-weight: 600; color: #854d0e; }
 
     /* Thanh hành động dưới cùng */
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 12px; display: flex; gap: 8px; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 30; }
@@ -101,7 +129,10 @@
         <span class="price-val" id="sumPrice"></span>
       </div>
       <div class="promo-tag" id="sumPromo" style="display:none"></div>
-      <button class="spec-jump" onclick="setTab('spec')">Xem thông số & tính lăn bánh / trả góp →</button>
+      <div class="summary-actions">
+        <button class="spec-jump" onclick="setTab('spec')">Tính lăn bánh & trả góp →</button>
+        <button class="spec-jump" onclick="setTab('compare')">⚖️ So sánh xe này →</button>
+      </div>
     </div>
 
     <div class="tabs">
@@ -109,10 +140,38 @@
       <div class="tab" id="tabExt" onclick="setTab('ext')">Ngoại thất</div>
       <div class="tab" id="tabInt" onclick="setTab('int')">Nội thất</div>
       <div class="tab" id="tabSpec" onclick="setTab('spec')">Thông số</div>
+      <div class="tab" id="tabCompare" onclick="setTab('compare')">So sánh</div>
     </div>
 
     <div id="galleryWrap" class="gallery"></div>
     <div id="specWrap" class="card spec-panel"></div>
+
+    <div id="compareWrap" class="card compare-panel">
+      <div class="cmp-mode-bar">
+        <button class="cmp-mode-btn active" id="btnModeSame" onclick="setCompareMode('same')">Cùng dòng xe</button>
+        <button class="cmp-mode-btn" id="btnModeDiff" onclick="setCompareMode('diff')">Khác dòng xe</button>
+      </div>
+
+      <div class="cmp-selectors">
+        <div class="cmp-col-box">
+          <span class="cmp-badge badge-a">XE A</span>
+          <select id="cmpModelA" onchange="onCmpModelAChange()"></select>
+          <select id="cmpVerA" onchange="renderCompareTable()"></select>
+        </div>
+        <div class="cmp-col-box">
+          <span class="cmp-badge badge-b">XE B</span>
+          <select id="cmpModelB" onchange="onCmpModelBChange()"></select>
+          <select id="cmpVerB" onchange="renderCompareTable()"></select>
+        </div>
+      </div>
+
+      <div class="cmp-tools">
+        <select id="cmpArea" onchange="renderCompareTable()"></select>
+        <button class="btn-swap" onclick="swapCompareCars()">⇄ Đổi A/B</button>
+      </div>
+
+      <div id="cmpResultWrap"></div>
+    </div>
   </div>
 
   <div class="bottom-bar">
@@ -153,10 +212,13 @@
     let db = { sale: {}, cars: [], photos: [] };
     let selectedColor = "";
     let currentTab = "all";
+    let compareMode = "same"; // "same" (cùng dòng xe) hoặc "diff" (khác dòng xe)
+    let compareInitialized = false;
     let lastEstimateText = "";
+    let lastCompareText = "";
 
     function esc(str) {
-      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[s]));
     }
 
     function parsePrice(str) {
@@ -171,6 +233,21 @@
     function isLargeCar(car) {
       const name = (car.dongXe + " " + car.phienBan + " " + (car.kichThuoc || "")).toLowerCase();
       return /stargazer|custin|santa fe|palisade|6 chỗ|7 chỗ|8 chỗ/.test(name);
+    }
+
+    function calcOnRoad(car, areaKey) {
+      const basePrice = parsePrice(car.giaNiemYet);
+      if (basePrice <= 0) return 0;
+      const area = AREAS[areaKey] || AREAS.tinh10;
+      const tnds = isLargeCar(car) ? FEE_CONFIG.tnds7 : FEE_CONFIG.tnds5;
+      return basePrice + (basePrice * area.tax) + area.plate + FEE_CONFIG.roadFee + tnds + FEE_CONFIG.regFee + FEE_CONFIG.serviceFee;
+    }
+
+    function getCarThumb(car) {
+      const ext = db.photos.find(p => p.dongXe === car.dongXe && p.phienBan === car.phienBan && p.loai === "Ngoại thất");
+      if (ext) return ext.url;
+      const any = db.photos.find(p => p.dongXe === car.dongXe && p.phienBan === car.phienBan);
+      return any ? any.url : "";
     }
 
     function getCurrentCar() {
@@ -191,10 +268,22 @@
         const sel = document.getElementById("dongXe");
         sel.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
 
+        // Khởi tạo danh sách khu vực cho tab So sánh
+        document.getElementById("cmpArea").innerHTML = Object.entries(AREAS)
+          .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
+
         const params = new URLSearchParams(window.location.search);
         if (params.get("xe") && models.includes(params.get("xe"))) sel.value = params.get("xe");
 
         onModelChange(params.get("ban"), params.get("mau"));
+
+        // Nếu link mở thẳng chế độ so sánh (?tab=compare&xe2=...&ban2=...)
+        if (params.get("tab") === "compare") {
+          initCompareSelectors(params.get("xe2"), params.get("ban2"));
+          setTab("compare");
+        } else if (params.get("tab") === "spec") {
+          setTab("spec");
+        }
       } catch (err) {
         document.getElementById("subtitle").innerText = "Không tải được dữ liệu. Hãy thử tải lại trang.";
       }
@@ -215,6 +304,9 @@
       selectedColor = (preColor && colors.includes(preColor)) ? preColor : (colors[0] || "");
       renderColors(colors);
       renderSummaryAndSpecs(car);
+      if (currentTab === "compare") {
+        syncCompareFromMain();
+      }
       renderView();
     }
 
@@ -229,7 +321,7 @@
       selectedColor = c;
       const car = getCurrentCar();
       renderColors(car ? car.mauSac : []);
-      if (currentTab === "spec") setTab("all");
+      if (currentTab === "spec" || currentTab === "compare") setTab("all");
       else renderView();
     }
 
@@ -239,240 +331,154 @@
       document.getElementById("tabExt").classList.toggle("active", t === "ext");
       document.getElementById("tabInt").classList.toggle("active", t === "int");
       document.getElementById("tabSpec").classList.toggle("active", t === "spec");
+      document.getElementById("tabCompare").classList.toggle("active", t === "compare");
+
+      if (t === "compare") {
+        if (!compareInitialized) initCompareSelectors();
+        else syncCompareFromMain();
+      }
       renderView();
     }
 
-    function renderSummaryAndSpecs(car) {
-      const bar = document.getElementById("summaryBar");
-      const specWrap = document.getElementById("specWrap");
-      if (!car) {
-        bar.style.display = "none";
-        specWrap.innerHTML = "";
-        return;
+    // ==================== LOGIC SO SÁNH 2 XE ====================
+    function initCompareSelectors(preModelB, preVerB) {
+      const models = [...new Set(db.cars.map(c => c.dongXe))];
+      const optHtml = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      document.getElementById("cmpModelA").innerHTML = optHtml;
+      document.getElementById("cmpModelB").innerHTML = optHtml;
+
+      const cur = getCurrentCar();
+      if (cur) {
+        document.getElementById("cmpModelA").value = cur.dongXe;
+        fillCompareVersions("A", cur.phienBan);
+      } else if (models.length) {
+        fillCompareVersions("A");
       }
 
-      if (car.giaNiemYet || car.uuDai) {
-        bar.style.display = "block";
-        document.getElementById("sumPrice").innerText = car.giaNiemYet || "Liên hệ";
-        const promoEl = document.getElementById("sumPromo");
-        if (car.uuDai) {
-          promoEl.style.display = "block";
-          promoEl.innerText = "🎁 " + car.uuDai;
+      if (preModelB && models.includes(preModelB)) {
+        compareMode = (preModelB === document.getElementById("cmpModelA").value) ? "same" : "diff";
+        updateCompareModeUI();
+        document.getElementById("cmpModelB").value = preModelB;
+        fillCompareVersions("B", preVerB);
+      } else {
+        autoPickCarB();
+      }
+
+      compareInitialized = true;
+      renderCompareTable();
+    }
+
+    function syncCompareFromMain() {
+      const cur = getCurrentCar();
+      if (!cur) return;
+      document.getElementById("cmpModelA").value = cur.dongXe;
+      fillCompareVersions("A", cur.phienBan);
+      if (compareMode === "same") {
+        autoPickCarB();
+      }
+      renderCompareTable();
+    }
+
+    function setCompareMode(mode) {
+      compareMode = mode;
+      updateCompareModeUI();
+      autoPickCarB();
+      renderCompareTable();
+    }
+
+    function updateCompareModeUI() {
+      document.getElementById("btnModeSame").classList.toggle("active", compareMode === "same");
+      document.getElementById("btnModeDiff").classList.toggle("active", compareMode === "diff");
+      document.getElementById("cmpModelB").disabled = (compareMode === "same");
+    }
+
+    function fillCompareVersions(side, preferredVer) {
+      const m = document.getElementById("cmpModel" + side).value;
+      const selV = document.getElementById("cmpVer" + side);
+      const versions = db.cars.filter(c => c.dongXe === m);
+      selV.innerHTML = versions.map(v => `<option value="${esc(v.phienBan)}">${esc(v.phienBan)}</option>`).join("");
+      if (preferredVer && versions.some(v => v.phienBan === preferredVer)) {
+        selV.value = preferredVer;
+      }
+    }
+
+    function autoPickCarB() {
+      const models = [...new Set(db.cars.map(c => c.dongXe))];
+      const modelA = document.getElementById("cmpModelA").value;
+      const verA = document.getElementById("cmpVerA").value;
+
+      if (compareMode === "same") {
+        document.getElementById("cmpModelB").value = modelA;
+        const versions = db.cars.filter(c => c.dongXe === modelA);
+        const other = versions.find(v => v.phienBan !== verA);
+        fillCompareVersions("B", other ? other.phienBan : verA);
+      } else {
+        const curModelB = document.getElementById("cmpModelB").value;
+        if (curModelB === modelA && models.length > 1) {
+          const idx = models.indexOf(modelA);
+          const nextModel = models[(idx + 1) % models.length];
+          document.getElementById("cmpModelB").value = nextModel;
+          fillCompareVersions("B");
         } else {
-          promoEl.style.display = "none";
+          fillCompareVersions("B", document.getElementById("cmpVerB").value);
         }
-      } else {
-        bar.style.display = "none";
       }
-
-      const rows = [];
-      if (car.giaNiemYet) rows.push(`<div class="spec-row"><span class="spec-key">Giá niêm yết</span><span class="spec-val" style="font-weight:700;color:#c81e1e">${esc(car.giaNiemYet)}</span></div>`);
-      if (car.uuDai) rows.push(`<div class="spec-row"><span class="spec-key">Ưu đãi hiện hành</span><span class="spec-val" style="color:#0f5132">${esc(car.uuDai)}</span></div>`);
-      if (car.dongCo) rows.push(`<div class="spec-row"><span class="spec-key">Động cơ & Vận hành</span><span class="spec-val">${esc(car.dongCo)}</span></div>`);
-      if (car.kichThuoc) rows.push(`<div class="spec-row"><span class="spec-key">Kích thước & Chỗ ngồi</span><span class="spec-val">${esc(car.kichThuoc)}</span></div>`);
-
-      if (car.trangBi) {
-        const items = car.trangBi.split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
-        const listHtml = items.map(item => `<li>${esc(item)}</li>`).join("");
-        rows.push(`<div class="spec-row"><span class="spec-key">Trang bị nổi bật</span><ul class="feature-list">${listHtml}</ul></div>`);
-      }
-
-      let html = rows.length
-        ? rows.join("")
-        : `<div class="empty">Chưa cập nhật thông số chi tiết cho <b>${esc(car.dongXe)} ${esc(car.phienBan)}</b>.<br>Hãy điền giá và thông số tại cột D–I trong tab <b>Cau_Hinh_Xe</b>.</div>`;
-
-      if (car.brochure) {
-        html += `<button class="btn-brochure" onclick="openExternal('${car.brochure.replace(/'/g, "\\'")}')">📄 Xem Brochure / Bảng thông số đầy đủ</button>`;
-      }
-
-      // Khối ước tính giá lăn bánh & trả góp (hiển thị khi có Giá niêm yết hợp lệ)
-      const basePrice = parsePrice(car.giaNiemYet);
-      if (basePrice > 0) {
-        const areaOptions = Object.entries(AREAS)
-          .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
-          .join("");
-
-        html += `
-          <div class="calc-box">
-            <h3 class="calc-title">🧮 Ước tính lăn bánh & Trả góp</h3>
-            <div class="calc-grid">
-              <div class="full">
-                <label>Khu vực đăng ký</label>
-                <select id="calcArea" onchange="updateEstimate()">${areaOptions}</select>
-              </div>
-              <div>
-                <label>Trả trước (% giá xe)</label>
-                <select id="calcDown" onchange="updateEstimate()">
-                  <option value="20" selected>20%</option>
-                  <option value="30">30%</option>
-                  <option value="40">40%</option>
-                  <option value="50">50%</option>
-                </select>
-              </div>
-              <div>
-                <label>Thời gian vay</label>
-                <select id="calcYears" onchange="updateEstimate()">
-                  <option value="3">3 năm (36 tháng)</option>
-                  <option value="5">5 năm (60 tháng)</option>
-                  <option value="7" selected>7 năm (84 tháng)</option>
-                  <option value="8">8 năm (96 tháng)</option>
-                </select>
-              </div>
-              <div class="full">
-                <label>Lãi suất ước tính (%/năm)</label>
-                <input type="number" id="calcRate" value="${FEE_CONFIG.defaultRate}" step="0.1" min="0" max="25" oninput="updateEstimate()">
-              </div>
-            </div>
-            <div class="calc-result" id="calcResult"></div>
-            <button class="btn-copy-est" onclick="copyEstimate()">📋 Copy bảng dự toán gửi khách</button>
-            <div class="calc-note">* Số liệu mang tính ước tính tham khảo (chưa trừ khuyến mãi tiền mặt nếu có và chưa gồm bảo hiểm thân vỏ). Lãi trả góp tính theo dư nợ gốc giảm dần.</div>
-          </div>
-        `;
-      }
-
-      specWrap.innerHTML = html;
-      if (basePrice > 0) updateEstimate();
+      updateCompareModeUI();
     }
 
-    function updateEstimate() {
-      const car = getCurrentCar();
-      const box = document.getElementById("calcResult");
-      if (!car || !box) return;
-
-      const basePrice = parsePrice(car.giaNiemYet);
-      const areaKey = document.getElementById("calcArea").value;
-      const area = AREAS[areaKey] || AREAS.tinh10;
-      const downPct = Number(document.getElementById("calcDown").value) || 20;
-      const years = Number(document.getElementById("calcYears").value) || 7;
-      const rate = Math.max(0, Number(document.getElementById("calcRate").value) || 0);
-
-      const tax = basePrice * area.tax;
-      const plate = area.plate;
-      const roadFee = FEE_CONFIG.roadFee;
-      const tnds = isLargeCar(car) ? FEE_CONFIG.tnds7 : FEE_CONFIG.tnds5;
-      const regService = FEE_CONFIG.regFee + FEE_CONFIG.serviceFee;
-      const totalFees = tax + plate + roadFee + tnds + regService;
-      const onRoad = basePrice + totalFees;
-
-      const downCar = basePrice * (downPct / 100);
-      const loan = basePrice - downCar;
-      const initialCash = downCar + totalFees;
-      const months = years * 12;
-      const monthlyPrincipal = loan / months;
-      const firstInterest = loan * (rate / 100 / 12);
-      const firstMonth = monthlyPrincipal + firstInterest;
-      const lastMonth = monthlyPrincipal + (monthlyPrincipal * (rate / 100 / 12));
-
-      box.innerHTML = `
-        <div class="res-line"><span>Giá niêm yết</span><span>${formatVND(basePrice)}</span></div>
-        <div class="res-line"><span>Lệ phí trước bạ (${Math.round(area.tax * 100)}%)</span><span>${formatVND(tax)}</span></div>
-        <div class="res-line"><span>Phí biển số</span><span>${formatVND(plate)}</span></div>
-        <div class="res-line"><span>Phí đường bộ (1 năm)</span><span>${formatVND(roadFee)}</span></div>
-        <div class="res-line"><span>BH TNDS bắt buộc</span><span>${formatVND(tnds)}</span></div>
-        <div class="res-line"><span>Đăng kiểm & dịch vụ đăng ký</span><span>${formatVND(regService)}</span></div>
-        <div class="res-line total"><span>Tổng lăn bánh dự kiến</span><span>${formatVND(onRoad)}</span></div>
-
-        <div class="res-loan">
-          <div class="res-line"><span>Số tiền vay ngân hàng (${100 - downPct}%)</span><span><b>${formatVND(loan)}</b></span></div>
-          <div class="res-highlight">
-            <div class="res-line"><span>Cần chuẩn bị ban đầu</span><span>${formatVND(initialCash)}</span></div>
-            <div class="res-line"><span>Trả góp tháng đầu (cao nhất)</span><span>${formatVND(firstMonth)}</span></div>
-            <div class="res-line" style="font-weight:500;font-size:12px;color:#475569"><span>Giảm dần đến tháng cuối</span><span>~${formatVND(lastMonth)}/tháng</span></div>
-          </div>
-        </div>
-      `;
-
-      lastEstimateText =
-        `🚗 DỰ TOÁN ${car.dongXe.toUpperCase()} ${car.phienBan} (${selectedColor})\n` +
-        `• Giá niêm yết: ${formatVND(basePrice)}\n` +
-        `• Khu vực: ${area.label}\n` +
-        `• Tổng lăn bánh dự kiến: ${formatVND(onRoad)}\n` +
-        `---\n` +
-        `🏦 PHƯƠNG ÁN TRẢ GÓP (${years} năm, lãi ~${rate}%/năm):\n` +
-        `• Cần chuẩn bị ban đầu (${downPct}% + phí lăn bánh): ${formatVND(initialCash)}\n` +
-        `• Số tiền vay: ${formatVND(loan)}\n` +
-        `• Tháng đầu (cao nhất): ${formatVND(firstMonth)} (giảm dần về ~${formatVND(lastMonth)}/tháng)`;
+    function onCmpModelAChange() {
+      fillCompareVersions("A");
+      if (compareMode === "same") autoPickCarB();
+      renderCompareTable();
     }
 
-    function copyEstimate() {
-      if (!lastEstimateText) return;
-      navigator.clipboard.writeText(lastEstimateText).then(() => {
-        alert("Đã sao chép bảng dự toán lăn bánh & trả góp để dán gửi Zalo/Messenger!");
-      });
+    function onCmpModelBChange() {
+      fillCompareVersions("B");
+      const mA = document.getElementById("cmpModelA").value;
+      const mB = document.getElementById("cmpModelB").value;
+      compareMode = (mA === mB) ? "same" : "diff";
+      updateCompareModeUI();
+      renderCompareTable();
     }
 
-    function renderView() {
-      const galleryWrap = document.getElementById("galleryWrap");
-      const specWrap = document.getElementById("specWrap");
+    function swapCompareCars() {
+      const mA = document.getElementById("cmpModelA").value;
+      const vA = document.getElementById("cmpVerA").value;
+      const mB = document.getElementById("cmpModelB").value;
+      const vB = document.getElementById("cmpVerB").value;
 
-      if (currentTab === "spec") {
-        galleryWrap.style.display = "none";
-        specWrap.style.display = "block";
-        return;
-      }
-
-      specWrap.style.display = "none";
-      galleryWrap.style.display = "grid";
-
-      const m = document.getElementById("dongXe").value;
-      const v = document.getElementById("phienBan").value;
-      const list = db.photos.filter(p => {
-        if (p.dongXe !== m || p.phienBan !== v) return false;
-        if (currentTab === "ext") return p.loai === "Ngoại thất" && p.mau === selectedColor;
-        if (currentTab === "int") return p.loai === "Nội thất";
-        return (p.loai === "Ngoại thất" && p.mau === selectedColor) || p.loai === "Nội thất";
-      });
-
-      if (!list.length) {
-        galleryWrap.innerHTML = `<div class="empty" style="grid-column:1/-1">Chưa có ảnh cho <b>${esc(m)} ${esc(v)} — ${esc(selectedColor)}</b>.<br>Hãy nạp ảnh từ Web App trên điện thoại.</div>`;
-        return;
-      }
-      galleryWrap.innerHTML = list.map(p => `<img src="${esc(p.url)}" loading="lazy" onclick="openModal('${p.url.replace(/'/g, "\\'")}')">`).join("");
+      document.getElementById("cmpModelA").value = mB;
+      fillCompareVersions("A", vB);
+      document.getElementById("cmpModelB").value = mA;
+      fillCompareVersions("B", vA);
+      renderCompareTable();
     }
 
-    function openModal(url) {
-      document.getElementById("modalImg").src = url;
-      document.getElementById("imgModal").classList.add("open");
+    function renderFeatureCompare(strA, strB) {
+      const listA = String(strA || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
+      const listB = String(strB || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
+      const normA = new Set(listA.map(x => x.toLowerCase()));
+      const normB = new Set(listB.map(x => x.toLowerCase()));
+
+      const htmlA = listA.length
+        ? `<ul class="feature-list">${listA.map(x => `<li><span class="${normB.has(x.toLowerCase()) ? '' : 'cmp-feat-unique'}">${esc(x)}</span></li>`).join("")}</ul>`
+        : `<span style="color:#94a3b8">Chưa cập nhật</span>`;
+      const htmlB = listB.length
+        ? `<ul class="feature-list">${listB.map(x => `<li><span class="${normA.has(x.toLowerCase()) ? '' : 'cmp-feat-unique'}">${esc(x)}</span></li>`).join("")}</ul>`
+        : `<span style="color:#94a3b8">Chưa cập nhật</span>`;
+
+      return { htmlA, htmlB, listA, listB };
     }
 
-    function closeModal() {
-      document.getElementById("imgModal").classList.remove("open");
-    }
+    function renderCompareTable() {
+      const wrap = document.getElementById("cmpResultWrap");
+      const mA = document.getElementById("cmpModelA").value;
+      const vA = document.getElementById("cmpVerA").value;
+      const mB = document.getElementById("cmpModelB").value;
+      const vB = document.getElementById("cmpVerB").value;
+      const areaKey = document.getElementById("cmpArea").value || "tinh10";
 
-    function copyShareLink() {
-      const m = document.getElementById("dongXe").value;
-      const v = document.getElementById("phienBan").value;
-      const base = window.location.origin + window.location.pathname;
-      const shareUrl = `${base}?xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}&mau=${encodeURIComponent(selectedColor)}`;
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        alert("Đã sao chép link xem ảnh & thông số " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
-      });
-    }
-
-    function openExternal(url) {
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown") {
-        window.Telegram.WebApp.openLink(url);
-      } else {
-        window.open(url, "_blank");
-      }
-    }
-
-    function openZalo() {
-      let raw = (db.sale.zalo || db.sale.sdt || "").trim();
-      if (!raw) return alert("Chưa cấu hình Link Zalo trong Google Sheets.");
-
-      let url = raw.startsWith("http")
-        ? raw.replace(/\s+/g, "")
-        : "https://zalo.me/" + raw.replace(/[^0-9]/g, "");
-
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown") {
-        window.Telegram.WebApp.openLink(url);
-      } else {
-        window.location.href = url;
-      }
-    }
-
-    init();
-  </script>
-</body>
-</html>
+      const carA = db.cars.find(c => c.dongXe === mA && c.phienBan === vA);
+      const carB = db.cars.find(c => c.dongXe === mB && c.phienBan === vB);
+      if (!carA || !carB) {
+        wrap.innerHTML = `<div
