@@ -31,12 +31,12 @@
     .price-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .price-val { font-size: 19px; font-weight: 800; color: #c81e1e; }
     .promo-tag { margin-top: 6px; font-size: 13px; color: #0f5132; background: #e8f5e9; padding: 6px 10px; border-radius: 8px; line-height: 1.4; }
-    .summary-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
-    .spec-jump { display: inline-block; font-size: 13px; font-weight: 600; color: var(--primary); text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
+    .summary-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    .spec-jump { display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
 
-    /* Thanh tab */
-    .tabs { display: flex; gap: 5px; margin-bottom: 12px; }
-    .tab { flex: 1; text-align: center; padding: 9px 2px; border-radius: 8px; background: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    /* Thanh tab (6 tab xếp lưới 3x2 gọn gàng trên mobile) */
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab { text-align: center; padding: 9px 4px; border-radius: 8px; background: #e2e8f0; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .tab.active { background: var(--primary); color: #fff; }
 
     /* Thư viện ảnh */
@@ -96,6 +96,28 @@
     .cmp-price { font-weight: 800; color: #c81e1e; font-size: 14px; }
     .cmp-feat-unique { background: #fef9c3; padding: 1px 4px; border-radius: 4px; font-weight: 600; color: #854d0e; }
 
+    /* Giao diện Phong thủy chọn màu theo tuổi */
+    .fengshui-panel { display: none; }
+    .fs-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .fs-input-row input { flex: 1; font-size: 16px; font-weight: 700; }
+    .btn-fs { padding: 10px 16px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .fs-hero { border-radius: 10px; padding: 14px; margin-bottom: 12px; border: 1px solid #cbd5e1; background: #f8fafc; }
+    .fs-canchi { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .fs-menh { font-size: 20px; font-weight: 800; margin: 4px 0 2px; color: var(--primary); }
+    .fs-napam { font-size: 13.5px; color: #334155; }
+    .fs-box { border-radius: 10px; padding: 11px 12px; margin-bottom: 9px; font-size: 13.5px; line-height: 1.5; }
+    .fs-good { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fs-ok { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .fs-bad { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .fs-box b { display: block; margin-bottom: 3px; font-size: 12.5px; text-transform: uppercase; }
+    .fs-car-match { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
+    .fs-match-title { font-size: 13.5px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .fs-chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .fs-chip { padding: 6px 11px; border-radius: 18px; font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    .fs-chip-good { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    .fs-chip-mid { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .fs-chip-bad { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
     /* Thanh hành động dưới cùng */
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 12px; display: flex; gap: 8px; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 30; }
     .btn { flex: 1; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
@@ -139,17 +161,19 @@
       </div>
       <div class="promo-tag" id="sumPromo" style="display:none"></div>
       <div class="summary-actions">
-        <button class="spec-jump" onclick="setTab('spec')">Tính lăn bánh & trả góp →</button>
-        <button class="spec-jump" onclick="setTab('compare')">⚖️ So sánh xe này →</button>
+        <button class="spec-jump" onclick="setTab('spec')">🧮 Tính lăn bánh →</button>
+        <button class="spec-jump" onclick="setTab('compare')">⚖️ So sánh xe →</button>
+        <button class="spec-jump" onclick="setTab('phongthuy')">🔮 Xem màu hợp tuổi →</button>
       </div>
     </div>
 
     <div class="tabs">
-      <div class="tab active" id="tabAll" onclick="setTab('all')">Tất cả</div>
+      <div class="tab active" id="tabAll" onclick="setTab('all')">Tất cả ảnh</div>
       <div class="tab" id="tabExt" onclick="setTab('ext')">Ngoại thất</div>
       <div class="tab" id="tabInt" onclick="setTab('int')">Nội thất</div>
       <div class="tab" id="tabSpec" onclick="setTab('spec')">Thông số</div>
       <div class="tab" id="tabCompare" onclick="setTab('compare')">So sánh</div>
+      <div class="tab" id="tabPhongThuy" onclick="setTab('phongthuy')">🔮 Phong thủy</div>
     </div>
 
     <div id="galleryWrap" class="gallery"></div>
@@ -181,6 +205,15 @@
 
       <div id="cmpResultWrap"></div>
     </div>
+
+    <div id="fengshuiWrap" class="card fengshui-panel">
+      <label>Nhập năm sinh dương lịch của khách hàng (VD: 1990)</label>
+      <div class="fs-input-row">
+        <input type="number" id="fsYear" placeholder="VD: 1990" min="1940" max="2026" value="1990" oninput="renderPhongThuy()">
+        <button class="btn-fs" onclick="renderPhongThuy()">Xem mệnh</button>
+      </div>
+      <div id="fsResultWrap"></div>
+    </div>
   </div>
 
   <div class="bottom-bar">
@@ -194,7 +227,6 @@
   </div>
 
   <script>
-    // Nếu bạn vừa tạo Triển khai mới trên Apps Script, hãy thay đường link mới vào đây (giữ nguyên ?action=api)
     const API_URL = "https://script.google.com/macros/s/AKfycbyAxDfJvzgXkd2S8CsyGB3RBZ1ERXXs5t6pNW9wNXUJdNtghUBhYFL54b7Ir14T9HK1/exec?action=api";
 
     const FEE_CONFIG = {
@@ -208,9 +240,83 @@
 
     const AREAS = {
       tinh10: { label: "Tỉnh / TP khác (10% — Biển 1 tr)", tax: 0.10, plate: 1000000 },
-      hcm:    { label: "TP. Hồ Chí Minh (10% — Biển 20 tr)", tax: 0.10, plate: 14000000 },
-      hanoi:  { label: "Hà Nội (12% — Biển 20 tr)", tax: 0.12, plate: 14000000 },
+      hcm:    { label: "TP. Hồ Chí Minh (10% — Biển 20 tr)", tax: 0.10, plate: 20000000 },
+      hanoi:  { label: "Hà Nội (12% — Biển 20 tr)", tax: 0.12, plate: 20000000 },
       tinh12: { label: "Tỉnh 12% trước bạ (Biển 1 tr)", tax: 0.12, plate: 1000000 }
+    };
+
+    // ==================== DỮ LIỆU NGŨ HÀNH & NẠP ÂM ====================
+    const CANS = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
+    const CHIS = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
+    const NAP_AM_LIST = [
+      { name: "Hải Trung Kim (Vàng trong biển)", key: "kim" },
+      { name: "Lư Trung Hỏa (Lửa trong lò)", key: "hoa" },
+      { name: "Đại Lâm Mộc (Gỗ rừng già)", key: "moc" },
+      { name: "Lộ Bàng Thổ (Đất ven đường)", key: "tho" },
+      { name: "Kiếm Phong Kim (Vàng mũi kiếm)", key: "kim" },
+      { name: "Sơn Đầu Hỏa (Lửa trên núi)", key: "hoa" },
+      { name: "Giản Hạ Thủy (Nước khe suối)", key: "thuy" },
+      { name: "Thành Đầu Thổ (Đất đầu thành)", key: "tho" },
+      { name: "Bạch Lạp Kim (Vàng sáp ong)", key: "kim" },
+      { name: "Dương Liễu Mộc (Gỗ cây dương)", key: "moc" },
+      { name: "Tuyền Trung Thủy (Nước trong suối)", key: "thuy" },
+      { name: "Ốc Thượng Thổ (Đất nóc nhà)", key: "tho" },
+      { name: "Tích Lịch Hỏa (Lửa sấm sét)", key: "hoa" },
+      { name: "Tùng Bách Mộc (Gỗ tùng bách)", key: "moc" },
+      { name: "Trường Lưu Thủy (Nước chảy dài)", key: "thuy" },
+      { name: "Sa Trung Kim (Vàng trong cát)", key: "kim" },
+      { name: "Sơn Hạ Hỏa (Lửa chân núi)", key: "hoa" },
+      { name: "Bình Địa Mộc (Gỗ đồng bằng)", key: "moc" },
+      { name: "Bích Thượng Thổ (Đất tò vò)", key: "tho" },
+      { name: "Kim Bạch Kim (Vàng pha bạc)", key: "kim" },
+      { name: "Phú Đăng Hỏa (Lửa đèn to)", key: "hoa" },
+      { name: "Thiên Hà Thủy (Nước trên trời)", key: "thuy" },
+      { name: "Đại Trạch Thổ (Đất nền nhà)", key: "tho" },
+      { name: "Thoa Xuyến Kim (Vàng trang sức)", key: "kim" },
+      { name: "Tang Đố Mộc (Gỗ cây dâu)", key: "moc" },
+      { name: "Đại Khê Thủy (Nước khe lớn)", key: "thuy" },
+      { name: "Sa Trung Thổ (Đất pha cát)", key: "tho" },
+      { name: "Thiên Thượng Hỏa (Lửa trên trời)", key: "hoa" },
+      { name: "Thạch Lựu Mộc (Gỗ cây lựu đá)", key: "moc" },
+      { name: "Đại Hải Thủy (Nước biển lớn)", key: "thuy" }
+    ];
+
+    const MENH_INFO = {
+      kim: {
+        label: "Mệnh Kim",
+        sinhKey: "tho", kyKey: "hoa",
+        sinhText: "Vàng cát, Vàng mờ, Ghi vàng, Nâu đất (Thổ sinh Kim — rất tốt, hút tài lộc & an tâm lái xe)",
+        hopText: "Trắng, Trắng mờ, Bạc, Xám kim loại (Bản mệnh Kim — bền vững, dễ đi)",
+        kyText: "Đỏ, Cam, Hồng, Tím (Hỏa khắc Kim — nên hạn chế)"
+      },
+      moc: {
+        label: "Mệnh Mộc",
+        sinhKey: "thuy", kyKey: "kim",
+        sinhText: "Đen, Xanh dương, Xanh nước biển (Thủy sinh Mộc — rất tốt, thuận lợi công việc)",
+        hopText: "Xanh lục bảo, Xanh lá cây (Bản mệnh Mộc — hài hòa, dễ chịu)",
+        kyText: "Trắng, Trắng mờ, Bạc, Xám kim loại (Kim khắc Mộc — nên hạn chế)"
+      },
+      thuy: {
+        label: "Mệnh Thủy",
+        sinhKey: "kim", kyKey: "tho",
+        sinhText: "Trắng, Trắng mờ, Bạc, Xám kim loại (Kim sinh Thủy — rất tốt, nâng đỡ bản mệnh)",
+        hopText: "Đen, Xanh dương, Xanh nước biển (Bản mệnh Thủy — ổn định, tự tin)",
+        kyText: "Vàng cát, Vàng mờ, Ghi vàng, Nâu đất (Thổ khắc Thủy — nên hạn chế)"
+      },
+      hoa: {
+        label: "Mệnh Hỏa",
+        sinhKey: "moc", kyKey: "thuy",
+        sinhText: "Xanh lục bảo, Xanh lá cây (Mộc sinh Hỏa — rất tốt, tiếp thêm năng lượng)",
+        hopText: "Đỏ, Cam, Hồng, Tím (Bản mệnh Hỏa — nổi bật, mạnh mẽ)",
+        kyText: "Đen, Xanh dương, Xanh nước biển (Thủy khắc Hỏa — nên hạn chế)"
+      },
+      tho: {
+        label: "Mệnh Thổ",
+        sinhKey: "hoa", kyKey: "moc",
+        sinhText: "Đỏ, Cam, Hồng, Tím (Hỏa sinh Thổ — rất tốt, vượng khí & may mắn)",
+        hopText: "Vàng cát, Vàng mờ, Ghi vàng, Nâu đất (Bản mệnh Thổ — chắc chắn, bền bỉ)",
+        kyText: "Xanh lục bảo, Xanh lá cây (Mộc khắc Thổ — nên hạn chế)"
+      }
     };
 
     if (window.Telegram && window.Telegram.WebApp) {
@@ -225,6 +331,7 @@
     let compareInitialized = false;
     let lastEstimateText = "";
     let lastCompareText = "";
+    let lastFengShuiText = "";
 
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
@@ -307,6 +414,7 @@
 
         const params = new URLSearchParams(window.location.search);
         if (params.get("xe") && models.includes(params.get("xe"))) sel.value = params.get("xe");
+        if (params.get("nam")) document.getElementById("fsYear").value = params.get("nam");
 
         onModelChange(params.get("ban"), params.get("mau"));
 
@@ -315,6 +423,8 @@
           setTab("compare");
         } else if (params.get("tab") === "spec") {
           setTab("spec");
+        } else if (params.get("tab") === "phongthuy") {
+          setTab("phongthuy");
         }
       } catch (err) {
         clearTimeout(timer);
@@ -341,6 +451,7 @@
       renderColors(colors);
       renderSummaryAndSpecs(car);
       if (currentTab === "compare") syncCompareFromMain();
+      if (currentTab === "phongthuy") renderPhongThuy();
       renderView();
     }
 
@@ -355,7 +466,7 @@
       selectedColor = c;
       const car = getCurrentCar();
       renderColors(car ? car.mauSac : []);
-      if (currentTab === "spec" || currentTab === "compare") setTab("all");
+      if (currentTab === "spec" || currentTab === "compare" || currentTab === "phongthuy") setTab("all");
       else renderView();
     }
 
@@ -366,14 +477,145 @@
       document.getElementById("tabInt").classList.toggle("active", t === "int");
       document.getElementById("tabSpec").classList.toggle("active", t === "spec");
       document.getElementById("tabCompare").classList.toggle("active", t === "compare");
+      document.getElementById("tabPhongThuy").classList.toggle("active", t === "phongthuy");
 
       if (t === "compare") {
         if (!compareInitialized) initCompareSelectors();
         else syncCompareFromMain();
       }
+      if (t === "phongthuy") {
+        renderPhongThuy();
+      }
       renderView();
     }
 
+    // ==================== LOGIC PHONG THỦY CHỌN MÀU THEO TUỔI ====================
+    function getColorElement(colorName) {
+      const s = String(colorName || "").toLowerCase();
+      if (/xanh lục|xanh lá|lục bảo/.test(s)) return "moc";
+      if (/đen|xanh dương|xanh nước biển|xanh biển|xanh lam/.test(s)) return "thuy";
+      if (/đỏ|cam|hồng|tím/.test(s)) return "hoa";
+      if (/vàng|nâu|cát/.test(s)) return "tho";
+      if (/trắng|bạc|xám|ghi/.test(s)) return "kim";
+      return "";
+    }
+
+    function getDestinyByYear(year) {
+      const can = CANS[year % 10];
+      const chi = CHIS[year % 12];
+      const cycleIdx = (((year - 4) % 60) + 60) % 60;
+      const napAm = NAP_AM_LIST[Math.floor(cycleIdx / 2)];
+      return {
+        year,
+        canChi: `${can} ${chi}`,
+        napAm: napAm.name,
+        menhKey: napAm.key,
+        info: MENH_INFO[napAm.key]
+      };
+    }
+
+    function renderPhongThuy() {
+      const wrap = document.getElementById("fsResultWrap");
+      const year = parseInt(document.getElementById("fsYear").value, 10);
+      if (!year || year < 1940 || year > 2026) {
+        wrap.innerHTML = `<div class="empty">Hãy nhập năm sinh dương lịch hợp lệ (từ 1940 đến 2026) để tra cứu mệnh và màu xe hợp tuổi.</div>`;
+        lastFengShuiText = "";
+        return;
+      }
+
+      const d = getDestinyByYear(year);
+      const car = getCurrentCar();
+      let carMatchHtml = "";
+      let carMatchText = "";
+
+      if (car && car.mauSac && car.mauSac.length) {
+        const goodColors = [];
+        const midColors = [];
+        const badColors = [];
+
+        car.mauSac.forEach(c => {
+          const el = getColorElement(c);
+          if (el === d.info.sinhKey) goodColors.push({ name: c, tag: "Tương sinh" });
+          else if (el === d.menhKey) goodColors.push({ name: c, tag: "Tương hợp" });
+          else if (el === d.info.kyKey) badColors.push(c);
+          else midColors.push(c);
+        });
+
+        carMatchHtml = `
+          <div class="fs-car-match">
+            <div class="fs-match-title">🚗 Gợi ý màu thực tế trên ${esc(car.dongXe)} ${esc(car.phienBan)} (bấm vào màu để xem ảnh):</div>
+            ${goodColors.length ? `
+              <div style="font-size:12px;color:#065f46;font-weight:700;margin-bottom:5px">✅ Màu hợp tuổi nên chọn:</div>
+              <div class="fs-chip-group">
+                ${goodColors.map(x => `<button class="fs-chip fs-chip-good" onclick="selectColor('${x.name.replace(/'/g, "\\'")}')">${esc(x.name)} (${x.tag})</button>`).join("")}
+              </div>
+            ` : `<div style="font-size:12.5px;color:#64748b;margin-bottom:8px">Mẫu xe này hiện chưa có màu Tương sinh/Tương hợp trực tiếp.</div>`}
+
+            ${midColors.length ? `
+              <div style="font-size:12px;color:#475569;font-weight:700;margin-bottom:5px">➖ Màu trung tính (có thể cân nhắc):</div>
+              <div class="fs-chip-group">
+                ${midColors.map(c => `<button class="fs-chip fs-chip-mid" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${esc(c)}</button>`).join("")}
+              </div>
+            ` : ""}
+
+            ${badColors.length ? `
+              <div style="font-size:12px;color:#991b1b;font-weight:700;margin-bottom:5px">⚠️ Màu khắc mệnh (nên hạn chế):</div>
+              <div class="fs-chip-group">
+                ${badColors.map(c => `<button class="fs-chip fs-chip-bad" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${esc(c)}</button>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        carMatchText =
+          `\n🚗 GỢI Ý TRÊN ${car.dongXe.toUpperCase()} ${car.phienBan}:\n` +
+          (goodColors.length ? `• Màu hợp nên chọn: ${goodColors.map(x => `${x.name} (${x.tag})`).join(", ")}\n` : "") +
+          (badColors.length ? `• Màu nên hạn chế: ${badColors.join(", ")}\n` : "");
+      }
+
+      wrap.innerHTML = `
+        <div class="fs-hero">
+          <div class="fs-canchi">Năm sinh ${d.year} — Tuổi ${esc(d.canChi)}</div>
+          <div class="fs-menh">${esc(d.info.label)}</div>
+          <div class="fs-napam">Nạp âm: <b>${esc(d.napAm)}</b></div>
+        </div>
+
+        <div class="fs-box fs-good">
+          <b>🌟 Màu Tương Sinh (Rất tốt)</b>
+          ${esc(d.info.sinhText)}
+        </div>
+        <div class="fs-box fs-ok">
+          <b>✅ Màu Tương Hợp (Tốt)</b>
+          ${esc(d.info.hopText)}
+        </div>
+        <div class="fs-box fs-bad">
+          <b>⚠️ Màu Kỵ (Nên tránh)</b>
+          ${esc(d.info.kyText)}
+        </div>
+
+        ${carMatchHtml}
+
+        <button class="btn-copy-est" onclick="copyFengShui()">📋 Copy tư vấn màu hợp tuổi gửi khách</button>
+        <div class="calc-note">* Thông tin mang tính tham khảo theo Ngũ Hành Nạp Âm truyền thống (áp dụng cho năm sinh dương lịch; khách sinh đầu năm dương lịch trước Tết Âm lịch có thể tra theo năm trước đó).</div>
+      `;
+
+      lastFengShuiText =
+        `🔮 TƯ VẤN MÀU XE HỢP TUỔI ${d.year} (${d.canChi})\n` +
+        `• Bản mệnh: ${d.info.label} — ${d.napAm}\n` +
+        `• Màu Tương sinh (Rất tốt): ${d.info.sinhText}\n` +
+        `• Màu Tương hợp (Tốt): ${d.info.hopText}\n` +
+        `• Màu Kỵ (Nên hạn chế): ${d.info.kyText}` +
+        carMatchText;
+    }
+
+    function copyFengShui() {
+      if (!lastFengShuiText) return;
+      navigator.clipboard.writeText(lastFengShuiText).then(() => {
+        alert("Đã sao chép tư vấn màu xe hợp tuổi để dán gửi Zalo/Messenger!");
+      });
+    }
+
+    // ==================== LOGIC SO SÁNH 2 XE ====================
     function initCompareSelectors(preModelB, preVerB) {
       const models = [...new Set(db.cars.map(c => c.dongXe))];
       const optHtml = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
@@ -609,6 +851,7 @@
       });
     }
 
+    // ==================== THÔNG SỐ & DỰ TOÁN LĂN BÁNH ====================
     function renderSummaryAndSpecs(car) {
       const bar = document.getElementById("summaryBar");
       const specWrap = document.getElementById("specWrap");
@@ -771,10 +1014,12 @@
       const galleryWrap = document.getElementById("galleryWrap");
       const specWrap = document.getElementById("specWrap");
       const compareWrap = document.getElementById("compareWrap");
+      const fengshuiWrap = document.getElementById("fengshuiWrap");
 
       galleryWrap.style.display = "none";
       specWrap.style.display = "none";
       compareWrap.style.display = "none";
+      fengshuiWrap.style.display = "none";
 
       if (currentTab === "spec") {
         specWrap.style.display = "block";
@@ -782,6 +1027,10 @@
       }
       if (currentTab === "compare") {
         compareWrap.style.display = "block";
+        return;
+      }
+      if (currentTab === "phongthuy") {
+        fengshuiWrap.style.display = "block";
         return;
       }
 
@@ -814,6 +1063,9 @@
 
     function copyShareLink() {
       const base = window.location.origin + window.location.pathname;
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+
       if (currentTab === "compare") {
         const mA = document.getElementById("cmpModelA").value;
         const vA = document.getElementById("cmpVerA").value;
@@ -826,8 +1078,15 @@
         return;
       }
 
-      const m = document.getElementById("dongXe").value;
-      const v = document.getElementById("phienBan").value;
+      if (currentTab === "phongthuy") {
+        const nam = document.getElementById("fsYear").value || "";
+        const shareUrl = `${base}?tab=phongthuy&xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}${nam ? `&nam=${encodeURIComponent(nam)}` : ""}`;
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          alert(`Đã sao chép link xem màu ${m} ${v} hợp tuổi ${nam} để dán gửi Zalo/Messenger!`);
+        });
+        return;
+      }
+
       const shareUrl = `${base}?xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}&mau=${encodeURIComponent(selectedColor)}`;
       navigator.clipboard.writeText(shareUrl).then(() => {
         alert("Đã sao chép link xem ảnh & thông số " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
