@@ -21,6 +21,10 @@
     .chip { padding: 7px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    /* Hộp báo lỗi tải dữ liệu */
+    .error-banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.5; }
+    .btn-retry { margin-top: 8px; padding: 8px 14px; background: #991b1b; color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
     /* Khung giá & ưu đãi tóm tắt */
     .summary-bar { display: none; background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 100%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
     .summary-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -30,7 +34,7 @@
     .summary-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
     .spec-jump { display: inline-block; font-size: 13px; font-weight: 600; color: var(--primary); text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
 
-    /* Thanh tab (5 tab gọn trên mobile) */
+    /* Thanh tab */
     .tabs { display: flex; gap: 5px; margin-bottom: 12px; }
     .tab { flex: 1; text-align: center; padding: 9px 2px; border-radius: 8px; background: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .tab.active { background: var(--primary); color: #fff; }
@@ -112,6 +116,11 @@
   </header>
 
   <div class="container">
+    <div id="errorBanner" class="error-banner">
+      <div id="errorMsg"></div>
+      <button class="btn-retry" onclick="init()">🔄 Thử tải lại dữ liệu</button>
+    </div>
+
     <div class="card">
       <label>1. Chọn dòng xe</label>
       <select id="dongXe" onchange="onModelChange()"></select>
@@ -185,16 +194,16 @@
   </div>
 
   <script>
+    // Nếu bạn vừa tạo Triển khai mới trên Apps Script, hãy thay đường link mới vào đây (giữ nguyên ?action=api)
     const API_URL = "https://script.google.com/macros/s/AKfycbyAxDfJvzgXkd2S8CsyGB3RBZ1ERXXs5t6pNW9wNXUJdNtghUBhYFL54b7Ir14T9HK1/exec?action=api";
 
-    // Cấu hình các khoản phí tham khảo (bạn có thể chỉnh sửa trực tiếp tại đây)
     const FEE_CONFIG = {
-      roadFee: 1560000,    // Phí đường bộ 1 năm (cá nhân)
-      tnds5: 480700,       // BH TNDS bắt buộc xe <= 5 chỗ
-      tnds7: 873400,       // BH TNDS bắt buộc xe 6 - 11 chỗ
-      regFee: 140000,      // Phí đăng kiểm
-      serviceFee: 1100000, // Phí cà số, lắp biển (600k) + dịch vụ thuế, đăng kiểm (500k)
-      defaultRate: 8.5     // Lãi suất tham khảo mặc định (%/năm)
+      roadFee: 1560000,
+      tnds5: 480700,
+      tnds7: 873400,
+      regFee: 140000,
+      serviceFee: 1100000,
+      defaultRate: 8.5
     };
 
     const AREAS = {
@@ -212,13 +221,13 @@
     let db = { sale: {}, cars: [], photos: [] };
     let selectedColor = "";
     let currentTab = "all";
-    let compareMode = "same"; // "same" (cùng dòng xe) hoặc "diff" (khác dòng xe)
+    let compareMode = "same";
     let compareInitialized = false;
     let lastEstimateText = "";
     let lastCompareText = "";
 
     function esc(str) {
-      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[s]));
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
     }
 
     function parsePrice(str) {
@@ -256,11 +265,36 @@
       return db.cars.find(c => c.dongXe === m && c.phienBan === v) || null;
     }
 
-    async function init() {
-      try {
-        const res = await fetch(API_URL);
-        db = await res.json();
+    function showError(msg) {
+      document.getElementById("subtitle").innerText = "Lỗi tải dữ liệu";
+      document.getElementById("errorMsg").innerHTML = msg;
+      document.getElementById("errorBanner").style.display = "block";
+    }
 
+    async function init() {
+      document.getElementById("errorBanner").style.display = "none";
+      document.getElementById("subtitle").innerText = "Đang tải dữ liệu xe và hình ảnh...";
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const res = await fetch(API_URL, { redirect: "follow", signal: controller.signal });
+        clearTimeout(timer);
+
+        const text = await res.text();
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (e) {
+          throw new Error("API không trả về dữ liệu JSON (thường do Apps Script lỗi hoặc chưa bật quyền <b>Bất kỳ ai / Anyone</b>).");
+        }
+
+        if (!parsed || !Array.isArray(parsed.cars) || parsed.cars.length === 0) {
+          throw new Error("Không tìm thấy danh sách xe trong tab <b>Cau_Hinh_Xe</b>.");
+        }
+
+        db = parsed;
         document.getElementById("title").innerText = "Kho Ảnh Hyundai — " + (db.sale.hoTen || "Tư vấn bán hàng");
         document.getElementById("subtitle").innerText = "Hotline: " + (db.sale.sdt || "");
 
@@ -268,7 +302,6 @@
         const sel = document.getElementById("dongXe");
         sel.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
 
-        // Khởi tạo danh sách khu vực cho tab So sánh
         document.getElementById("cmpArea").innerHTML = Object.entries(AREAS)
           .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
 
@@ -277,7 +310,6 @@
 
         onModelChange(params.get("ban"), params.get("mau"));
 
-        // Nếu link mở thẳng chế độ so sánh (?tab=compare&xe2=...&ban2=...)
         if (params.get("tab") === "compare") {
           initCompareSelectors(params.get("xe2"), params.get("ban2"));
           setTab("compare");
@@ -285,7 +317,11 @@
           setTab("spec");
         }
       } catch (err) {
-        document.getElementById("subtitle").innerText = "Không tải được dữ liệu. Hãy thử tải lại trang.";
+        clearTimeout(timer);
+        const detail = err.name === "AbortError"
+          ? "Kết nối tới Google Sheets quá chậm (quá 15 giây). Hãy bấm thử tải lại."
+          : err.message;
+        showError("⚠️ <b>Không tải được dữ liệu xe:</b> " + detail);
       }
     }
 
@@ -304,9 +340,7 @@
       selectedColor = (preColor && colors.includes(preColor)) ? preColor : (colors[0] || "");
       renderColors(colors);
       renderSummaryAndSpecs(car);
-      if (currentTab === "compare") {
-        syncCompareFromMain();
-      }
+      if (currentTab === "compare") syncCompareFromMain();
       renderView();
     }
 
@@ -340,7 +374,6 @@
       renderView();
     }
 
-    // ==================== LOGIC SO SÁNH 2 XE ====================
     function initCompareSelectors(preModelB, preVerB) {
       const models = [...new Set(db.cars.map(c => c.dongXe))];
       const optHtml = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
@@ -373,9 +406,7 @@
       if (!cur) return;
       document.getElementById("cmpModelA").value = cur.dongXe;
       fillCompareVersions("A", cur.phienBan);
-      if (compareMode === "same") {
-        autoPickCarB();
-      }
+      if (compareMode === "same") autoPickCarB();
       renderCompareTable();
     }
 
@@ -397,9 +428,7 @@
       const selV = document.getElementById("cmpVer" + side);
       const versions = db.cars.filter(c => c.dongXe === m);
       selV.innerHTML = versions.map(v => `<option value="${esc(v.phienBan)}">${esc(v.phienBan)}</option>`).join("");
-      if (preferredVer && versions.some(v => v.phienBan === preferredVer)) {
-        selV.value = preferredVer;
-      }
+      if (preferredVer && versions.some(v => v.phienBan === preferredVer)) selV.value = preferredVer;
     }
 
     function autoPickCarB() {
@@ -467,7 +496,7 @@
         ? `<ul class="feature-list">${listB.map(x => `<li><span class="${normA.has(x.toLowerCase()) ? '' : 'cmp-feat-unique'}">${esc(x)}</span></li>`).join("")}</ul>`
         : `<span style="color:#94a3b8">Chưa cập nhật</span>`;
 
-      return { htmlA, htmlB, listA, listB };
+      return { htmlA, htmlB };
     }
 
     function renderCompareTable() {
@@ -512,12 +541,7 @@
       wrap.innerHTML = `
         ${diffHtml ? `<div class="cmp-diff-banner">💡 ${diffHtml}</div>` : ""}
         <table class="cmp-table">
-          <thead>
-            <tr>
-              <th>Xe A</th>
-              <th>Xe B</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Xe A</th><th>Xe B</th></tr></thead>
           <tbody>
             <tr>
               <td>
@@ -529,37 +553,31 @@
                 <div class="cmp-car-name">${esc(carB.dongXe)}<br>${esc(carB.phienBan)}</div>
               </td>
             </tr>
-
             <tr class="cmp-section-row"><td colspan="2">Giá niêm yết tham khảo</td></tr>
             <tr>
               <td class="cmp-price">${carA.giaNiemYet ? esc(carA.giaNiemYet) : "Liên hệ"}</td>
               <td class="cmp-price">${carB.giaNiemYet ? esc(carB.giaNiemYet) : "Liên hệ"}</td>
             </tr>
-
             <tr class="cmp-section-row"><td colspan="2">Ước tính lăn bánh (${esc(AREAS[areaKey].label)})</td></tr>
             <tr>
               <td><b>${onRoadA ? formatVND(onRoadA) : "—"}</b></td>
               <td><b>${onRoadB ? formatVND(onRoadB) : "—"}</b></td>
             </tr>
-
             <tr class="cmp-section-row"><td colspan="2">Ưu đãi hiện hành</td></tr>
             <tr>
               <td style="color:#0f5132">${carA.uuDai ? esc(carA.uuDai) : "—"}</td>
               <td style="color:#0f5132">${carB.uuDai ? esc(carB.uuDai) : "—"}</td>
             </tr>
-
             <tr class="cmp-section-row"><td colspan="2">Động cơ & Vận hành</td></tr>
             <tr>
               <td>${carA.dongCo ? esc(carA.dongCo) : "—"}</td>
               <td>${carB.dongCo ? esc(carB.dongCo) : "—"}</td>
             </tr>
-
             <tr class="cmp-section-row"><td colspan="2">Kích thước & Chỗ ngồi</td></tr>
             <tr>
               <td>${carA.kichThuoc ? esc(carA.kichThuoc) : "—"}</td>
               <td>${carB.kichThuoc ? esc(carB.kichThuoc) : "—"}</td>
             </tr>
-
             <tr class="cmp-section-row"><td colspan="2">Trang bị nổi bật (ô vàng là điểm khác biệt)</td></tr>
             <tr>
               <td>${feat.htmlA}</td>
@@ -591,7 +609,6 @@
       });
     }
 
-    // ==================== THÔNG SỐ & DỰ TOÁN LĂN BÁNH ====================
     function renderSummaryAndSpecs(car) {
       const bar = document.getElementById("summaryBar");
       const specWrap = document.getElementById("specWrap");
