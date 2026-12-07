@@ -481,4 +481,366 @@
       const carA = db.cars.find(c => c.dongXe === mA && c.phienBan === vA);
       const carB = db.cars.find(c => c.dongXe === mB && c.phienBan === vB);
       if (!carA || !carB) {
-        wrap.innerHTML = `<div
+        wrap.innerHTML = `<div class="empty">Hãy chọn đủ 2 phiên bản để so sánh.</div>`;
+        return;
+      }
+
+      const priceA = parsePrice(carA.giaNiemYet);
+      const priceB = parsePrice(carB.giaNiemYet);
+      const onRoadA = calcOnRoad(carA, areaKey);
+      const onRoadB = calcOnRoad(carB, areaKey);
+      const thumbA = getCarThumb(carA);
+      const thumbB = getCarThumb(carB);
+      const feat = renderFeatureCompare(carA.trangBi, carB.trangBi);
+
+      let diffHtml = "";
+      let diffText = "";
+      if (priceA > 0 && priceB > 0) {
+        const diff = priceB - priceA;
+        if (diff === 0) {
+          diffHtml = `Hai phiên bản có <b>cùng mức giá niêm yết</b> (${formatVND(priceA)}).`;
+          diffText = `Cùng giá niêm yết: ${formatVND(priceA)}`;
+        } else if (diff > 0) {
+          diffHtml = `<b>${esc(carB.dongXe)} ${esc(carB.phienBan)}</b> có giá niêm yết cao hơn <b>${formatVND(diff)}</b> (lăn bánh chênh ~<b>${formatVND(onRoadB - onRoadA)}</b>).`;
+          diffText = `${carB.dongXe} ${carB.phienBan} cao hơn ${formatVND(diff)} (lăn bánh chênh ~${formatVND(onRoadB - onRoadA)})`;
+        } else {
+          diffHtml = `<b>${esc(carA.dongXe)} ${esc(carA.phienBan)}</b> có giá niêm yết cao hơn <b>${formatVND(Math.abs(diff))}</b> (lăn bánh chênh ~<b>${formatVND(onRoadA - onRoadB)}</b>).`;
+          diffText = `${carA.dongXe} ${carA.phienBan} cao hơn ${formatVND(Math.abs(diff))} (lăn bánh chênh ~${formatVND(onRoadA - onRoadB)})`;
+        }
+      }
+
+      wrap.innerHTML = `
+        ${diffHtml ? `<div class="cmp-diff-banner">💡 ${diffHtml}</div>` : ""}
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Xe A</th>
+              <th>Xe B</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                ${thumbA ? `<img class="cmp-thumb" src="${esc(thumbA)}" onclick="openModal('${thumbA.replace(/'/g, "\\'")}')">` : `<div class="cmp-no-img">Chưa có ảnh</div>`}
+                <div class="cmp-car-name">${esc(carA.dongXe)}<br>${esc(carA.phienBan)}</div>
+              </td>
+              <td>
+                ${thumbB ? `<img class="cmp-thumb" src="${esc(thumbB)}" onclick="openModal('${thumbB.replace(/'/g, "\\'")}')">` : `<div class="cmp-no-img">Chưa có ảnh</div>`}
+                <div class="cmp-car-name">${esc(carB.dongXe)}<br>${esc(carB.phienBan)}</div>
+              </td>
+            </tr>
+
+            <tr class="cmp-section-row"><td colspan="2">Giá niêm yết tham khảo</td></tr>
+            <tr>
+              <td class="cmp-price">${carA.giaNiemYet ? esc(carA.giaNiemYet) : "Liên hệ"}</td>
+              <td class="cmp-price">${carB.giaNiemYet ? esc(carB.giaNiemYet) : "Liên hệ"}</td>
+            </tr>
+
+            <tr class="cmp-section-row"><td colspan="2">Ước tính lăn bánh (${esc(AREAS[areaKey].label)})</td></tr>
+            <tr>
+              <td><b>${onRoadA ? formatVND(onRoadA) : "—"}</b></td>
+              <td><b>${onRoadB ? formatVND(onRoadB) : "—"}</b></td>
+            </tr>
+
+            <tr class="cmp-section-row"><td colspan="2">Ưu đãi hiện hành</td></tr>
+            <tr>
+              <td style="color:#0f5132">${carA.uuDai ? esc(carA.uuDai) : "—"}</td>
+              <td style="color:#0f5132">${carB.uuDai ? esc(carB.uuDai) : "—"}</td>
+            </tr>
+
+            <tr class="cmp-section-row"><td colspan="2">Động cơ & Vận hành</td></tr>
+            <tr>
+              <td>${carA.dongCo ? esc(carA.dongCo) : "—"}</td>
+              <td>${carB.dongCo ? esc(carB.dongCo) : "—"}</td>
+            </tr>
+
+            <tr class="cmp-section-row"><td colspan="2">Kích thước & Chỗ ngồi</td></tr>
+            <tr>
+              <td>${carA.kichThuoc ? esc(carA.kichThuoc) : "—"}</td>
+              <td>${carB.kichThuoc ? esc(carB.kichThuoc) : "—"}</td>
+            </tr>
+
+            <tr class="cmp-section-row"><td colspan="2">Trang bị nổi bật (ô vàng là điểm khác biệt)</td></tr>
+            <tr>
+              <td>${feat.htmlA}</td>
+              <td>${feat.htmlB}</td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="btn-copy-est" onclick="copyCompareSummary()">📋 Copy bảng so sánh gửi khách</button>
+        <div class="calc-note">* Giá lăn bánh mang tính ước tính tham khảo theo khu vực đã chọn, chưa trừ ưu đãi tiền mặt và chưa gồm bảo hiểm thân vỏ.</div>
+      `;
+
+      lastCompareText =
+        `⚖️ SO SÁNH NHANH HYUNDAI\n` +
+        `1️⃣ ${carA.dongXe} ${carA.phienBan}\n` +
+        `• Giá niêm yết: ${carA.giaNiemYet || "Liên hệ"}${onRoadA ? ` (Lăn bánh ~${formatVND(onRoadA)})` : ""}\n` +
+        (carA.dongCo ? `• Động cơ: ${carA.dongCo}\n` : "") +
+        (carA.kichThuoc ? `• Kích thước: ${carA.kichThuoc}\n` : "") +
+        `\n2️⃣ ${carB.dongXe} ${carB.phienBan}\n` +
+        `• Giá niêm yết: ${carB.giaNiemYet || "Liên hệ"}${onRoadB ? ` (Lăn bánh ~${formatVND(onRoadB)})` : ""}\n` +
+        (carB.dongCo ? `• Động cơ: ${carB.dongCo}\n` : "") +
+        (carB.kichThuoc ? `• Kích thước: ${carB.kichThuoc}\n` : "") +
+        (diffText ? `\n💡 Chênh lệch: ${diffText}` : "");
+    }
+
+    function copyCompareSummary() {
+      if (!lastCompareText) return;
+      navigator.clipboard.writeText(lastCompareText).then(() => {
+        alert("Đã sao chép bảng so sánh 2 xe để dán gửi Zalo/Messenger!");
+      });
+    }
+
+    // ==================== THÔNG SỐ & DỰ TOÁN LĂN BÁNH ====================
+    function renderSummaryAndSpecs(car) {
+      const bar = document.getElementById("summaryBar");
+      const specWrap = document.getElementById("specWrap");
+      if (!car) {
+        bar.style.display = "none";
+        specWrap.innerHTML = "";
+        return;
+      }
+
+      if (car.giaNiemYet || car.uuDai) {
+        bar.style.display = "block";
+        document.getElementById("sumPrice").innerText = car.giaNiemYet || "Liên hệ";
+        const promoEl = document.getElementById("sumPromo");
+        if (car.uuDai) {
+          promoEl.style.display = "block";
+          promoEl.innerText = "🎁 " + car.uuDai;
+        } else {
+          promoEl.style.display = "none";
+        }
+      } else {
+        bar.style.display = "none";
+      }
+
+      const rows = [];
+      if (car.giaNiemYet) rows.push(`<div class="spec-row"><span class="spec-key">Giá niêm yết</span><span class="spec-val" style="font-weight:700;color:#c81e1e">${esc(car.giaNiemYet)}</span></div>`);
+      if (car.uuDai) rows.push(`<div class="spec-row"><span class="spec-key">Ưu đãi hiện hành</span><span class="spec-val" style="color:#0f5132">${esc(car.uuDai)}</span></div>`);
+      if (car.dongCo) rows.push(`<div class="spec-row"><span class="spec-key">Động cơ & Vận hành</span><span class="spec-val">${esc(car.dongCo)}</span></div>`);
+      if (car.kichThuoc) rows.push(`<div class="spec-row"><span class="spec-key">Kích thước & Chỗ ngồi</span><span class="spec-val">${esc(car.kichThuoc)}</span></div>`);
+
+      if (car.trangBi) {
+        const items = car.trangBi.split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
+        const listHtml = items.map(item => `<li>${esc(item)}</li>`).join("");
+        rows.push(`<div class="spec-row"><span class="spec-key">Trang bị nổi bật</span><ul class="feature-list">${listHtml}</ul></div>`);
+      }
+
+      let html = rows.length
+        ? rows.join("")
+        : `<div class="empty">Chưa cập nhật thông số chi tiết cho <b>${esc(car.dongXe)} ${esc(car.phienBan)}</b>.<br>Hãy điền giá và thông số tại cột D–I trong tab <b>Cau_Hinh_Xe</b>.</div>`;
+
+      if (car.brochure) {
+        html += `<button class="btn-brochure" onclick="openExternal('${car.brochure.replace(/'/g, "\\'")}')">📄 Xem Brochure / Bảng thông số đầy đủ</button>`;
+      }
+
+      const basePrice = parsePrice(car.giaNiemYet);
+      if (basePrice > 0) {
+        const areaOptions = Object.entries(AREAS)
+          .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
+          .join("");
+
+        html += `
+          <div class="calc-box">
+            <h3 class="calc-title">🧮 Ước tính lăn bánh & Trả góp</h3>
+            <div class="calc-grid">
+              <div class="full">
+                <label>Khu vực đăng ký</label>
+                <select id="calcArea" onchange="updateEstimate()">${areaOptions}</select>
+              </div>
+              <div>
+                <label>Trả trước (% giá xe)</label>
+                <select id="calcDown" onchange="updateEstimate()">
+                  <option value="20" selected>20%</option>
+                  <option value="30">30%</option>
+                  <option value="40">40%</option>
+                  <option value="50">50%</option>
+                </select>
+              </div>
+              <div>
+                <label>Thời gian vay</label>
+                <select id="calcYears" onchange="updateEstimate()">
+                  <option value="3">3 năm (36 tháng)</option>
+                  <option value="5">5 năm (60 tháng)</option>
+                  <option value="7" selected>7 năm (84 tháng)</option>
+                  <option value="8">8 năm (96 tháng)</option>
+                </select>
+              </div>
+              <div class="full">
+                <label>Lãi suất ước tính (%/năm)</label>
+                <input type="number" id="calcRate" value="${FEE_CONFIG.defaultRate}" step="0.1" min="0" max="25" oninput="updateEstimate()">
+              </div>
+            </div>
+            <div class="calc-result" id="calcResult"></div>
+            <button class="btn-copy-est" onclick="copyEstimate()">📋 Copy bảng dự toán gửi khách</button>
+            <div class="calc-note">* Số liệu mang tính ước tính tham khảo (chưa trừ khuyến mãi tiền mặt nếu có và chưa gồm bảo hiểm thân vỏ). Lãi trả góp tính theo dư nợ gốc giảm dần.</div>
+          </div>
+        `;
+      }
+
+      specWrap.innerHTML = html;
+      if (basePrice > 0) updateEstimate();
+    }
+
+    function updateEstimate() {
+      const car = getCurrentCar();
+      const box = document.getElementById("calcResult");
+      if (!car || !box) return;
+
+      const basePrice = parsePrice(car.giaNiemYet);
+      const areaKey = document.getElementById("calcArea").value;
+      const area = AREAS[areaKey] || AREAS.tinh10;
+      const downPct = Number(document.getElementById("calcDown").value) || 20;
+      const years = Number(document.getElementById("calcYears").value) || 7;
+      const rate = Math.max(0, Number(document.getElementById("calcRate").value) || 0);
+
+      const tax = basePrice * area.tax;
+      const plate = area.plate;
+      const roadFee = FEE_CONFIG.roadFee;
+      const tnds = isLargeCar(car) ? FEE_CONFIG.tnds7 : FEE_CONFIG.tnds5;
+      const regService = FEE_CONFIG.regFee + FEE_CONFIG.serviceFee;
+      const totalFees = tax + plate + roadFee + tnds + regService;
+      const onRoad = basePrice + totalFees;
+
+      const downCar = basePrice * (downPct / 100);
+      const loan = basePrice - downCar;
+      const initialCash = downCar + totalFees;
+      const months = years * 12;
+      const monthlyPrincipal = loan / months;
+      const firstInterest = loan * (rate / 100 / 12);
+      const firstMonth = monthlyPrincipal + firstInterest;
+      const lastMonth = monthlyPrincipal + (monthlyPrincipal * (rate / 100 / 12));
+
+      box.innerHTML = `
+        <div class="res-line"><span>Giá niêm yết</span><span>${formatVND(basePrice)}</span></div>
+        <div class="res-line"><span>Lệ phí trước bạ (${Math.round(area.tax * 100)}%)</span><span>${formatVND(tax)}</span></div>
+        <div class="res-line"><span>Phí biển số</span><span>${formatVND(plate)}</span></div>
+        <div class="res-line"><span>Phí đường bộ (1 năm)</span><span>${formatVND(roadFee)}</span></div>
+        <div class="res-line"><span>BH TNDS bắt buộc</span><span>${formatVND(tnds)}</span></div>
+        <div class="res-line"><span>Đăng kiểm & dịch vụ đăng ký</span><span>${formatVND(regService)}</span></div>
+        <div class="res-line total"><span>Tổng lăn bánh dự kiến</span><span>${formatVND(onRoad)}</span></div>
+
+        <div class="res-loan">
+          <div class="res-line"><span>Số tiền vay ngân hàng (${100 - downPct}%)</span><span><b>${formatVND(loan)}</b></span></div>
+          <div class="res-highlight">
+            <div class="res-line"><span>Cần chuẩn bị ban đầu</span><span>${formatVND(initialCash)}</span></div>
+            <div class="res-line"><span>Trả góp tháng đầu (cao nhất)</span><span>${formatVND(firstMonth)}</span></div>
+            <div class="res-line" style="font-weight:500;font-size:12px;color:#475569"><span>Giảm dần đến tháng cuối</span><span>~${formatVND(lastMonth)}/tháng</span></div>
+          </div>
+        </div>
+      `;
+
+      lastEstimateText =
+        `🚗 DỰ TOÁN ${car.dongXe.toUpperCase()} ${car.phienBan} (${selectedColor})\n` +
+        `• Giá niêm yết: ${formatVND(basePrice)}\n` +
+        `• Khu vực: ${area.label}\n` +
+        `• Tổng lăn bánh dự kiến: ${formatVND(onRoad)}\n` +
+        `---\n` +
+        `🏦 PHƯƠNG ÁN TRẢ GÓP (${years} năm, lãi ~${rate}%/năm):\n` +
+        `• Cần chuẩn bị ban đầu (${downPct}% + phí lăn bánh): ${formatVND(initialCash)}\n` +
+        `• Số tiền vay: ${formatVND(loan)}\n` +
+        `• Tháng đầu (cao nhất): ${formatVND(firstMonth)} (giảm dần về ~${formatVND(lastMonth)}/tháng)`;
+    }
+
+    function copyEstimate() {
+      if (!lastEstimateText) return;
+      navigator.clipboard.writeText(lastEstimateText).then(() => {
+        alert("Đã sao chép bảng dự toán lăn bánh & trả góp để dán gửi Zalo/Messenger!");
+      });
+    }
+
+    function renderView() {
+      const galleryWrap = document.getElementById("galleryWrap");
+      const specWrap = document.getElementById("specWrap");
+      const compareWrap = document.getElementById("compareWrap");
+
+      galleryWrap.style.display = "none";
+      specWrap.style.display = "none";
+      compareWrap.style.display = "none";
+
+      if (currentTab === "spec") {
+        specWrap.style.display = "block";
+        return;
+      }
+      if (currentTab === "compare") {
+        compareWrap.style.display = "block";
+        return;
+      }
+
+      galleryWrap.style.display = "grid";
+
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+      const list = db.photos.filter(p => {
+        if (p.dongXe !== m || p.phienBan !== v) return false;
+        if (currentTab === "ext") return p.loai === "Ngoại thất" && p.mau === selectedColor;
+        if (currentTab === "int") return p.loai === "Nội thất";
+        return (p.loai === "Ngoại thất" && p.mau === selectedColor) || p.loai === "Nội thất";
+      });
+
+      if (!list.length) {
+        galleryWrap.innerHTML = `<div class="empty" style="grid-column:1/-1">Chưa có ảnh cho <b>${esc(m)} ${esc(v)} — ${esc(selectedColor)}</b>.<br>Hãy nạp ảnh từ Web App trên điện thoại.</div>`;
+        return;
+      }
+      galleryWrap.innerHTML = list.map(p => `<img src="${esc(p.url)}" loading="lazy" onclick="openModal('${p.url.replace(/'/g, "\\'")}')">`).join("");
+    }
+
+    function openModal(url) {
+      document.getElementById("modalImg").src = url;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("imgModal").classList.remove("open");
+    }
+
+    function copyShareLink() {
+      const base = window.location.origin + window.location.pathname;
+      if (currentTab === "compare") {
+        const mA = document.getElementById("cmpModelA").value;
+        const vA = document.getElementById("cmpVerA").value;
+        const mB = document.getElementById("cmpModelB").value;
+        const vB = document.getElementById("cmpVerB").value;
+        const shareUrl = `${base}?tab=compare&xe=${encodeURIComponent(mA)}&ban=${encodeURIComponent(vA)}&xe2=${encodeURIComponent(mB)}&ban2=${encodeURIComponent(vB)}`;
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          alert(`Đã sao chép link so sánh ${mA} ${vA} vs ${mB} ${vB} để dán gửi Zalo/Messenger!`);
+        });
+        return;
+      }
+
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+      const shareUrl = `${base}?xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}&mau=${encodeURIComponent(selectedColor)}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert("Đã sao chép link xem ảnh & thông số " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
+      });
+    }
+
+    function openExternal(url) {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown") {
+        window.Telegram.WebApp.openLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function openZalo() {
+      let raw = (db.sale.zalo || db.sale.sdt || "").trim();
+      if (!raw) return alert("Chưa cấu hình Link Zalo trong Google Sheets.");
+
+      let url = raw.startsWith("http")
+        ? raw.replace(/\s+/g, "")
+        : "https://zalo.me/" + raw.replace(/[^0-9]/g, "");
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown") {
+        window.Telegram.WebApp.openLink(url);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
