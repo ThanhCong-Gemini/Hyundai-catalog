@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Catalog Ảnh Xe Hyundai</title>
+  <title>Catalog Ảnh & Thông Số Xe Hyundai</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --primary: #002c5f; --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; }
+    :root { --primary: #002c5f; --accent: #0068ff; --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
     header { background: var(--primary); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
@@ -20,16 +20,43 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { padding: 7px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tab { flex: 1; text-align: center; padding: 9px; border-radius: 8px; background: #e2e8f0; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    /* Khung giá & ưu đãi tóm tắt */
+    .summary-bar { display: none; background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 100%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+    .summary-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .price-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .price-val { font-size: 19px; font-weight: 800; color: #c81e1e; }
+    .promo-tag { margin-top: 6px; font-size: 13px; color: #0f5132; background: #e8f5e9; padding: 6px 10px; border-radius: 8px; line-height: 1.4; }
+    .spec-jump { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--primary); text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
+
+    /* Thanh tab */
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab { flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px; background: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .tab.active { background: var(--primary); color: #fff; }
+
+    /* Thư viện ảnh */
     .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; background: #e2e8f0; cursor: pointer; }
-    .empty { text-align: center; padding: 28px 12px; color: #64748b; font-size: 14px; }
+    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+
+    /* Bảng thông số phiên bản */
+    .spec-panel { display: none; }
+    .spec-row { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-key { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .spec-val { font-size: 14px; color: var(--text); line-height: 1.5; }
+    .feature-list { margin: 4px 0 0; padding-left: 0; list-style: none; }
+    .feature-list li { position: relative; padding-left: 20px; margin-bottom: 6px; font-size: 14px; line-height: 1.45; }
+    .feature-list li::before { content: "✓"; position: absolute; left: 0; color: var(--primary); font-weight: 800; }
+    .btn-brochure { display: block; width: 100%; margin-top: 12px; padding: 11px; text-align: center; background: #f1f5f9; color: var(--primary); border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    /* Thanh hành động dưới cùng */
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 12px; display: flex; gap: 8px; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 30; }
     .btn { flex: 1; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
     .btn-copy { background: #e2e8f0; color: var(--text); }
-    .btn-zalo { background: #0068ff; color: #fff; }
+    .btn-zalo { background: var(--accent); color: #fff; }
+
+    /* Phóng to ảnh */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 50; align-items: center; justify-content: center; flex-direction: column; padding: 16px; }
     .modal.open { display: flex; }
     .modal img { max-width: 100%; max-height: 82vh; border-radius: 8px; }
@@ -54,13 +81,24 @@
       <div class="chips" id="colorChips"></div>
     </div>
 
+    <div id="summaryBar" class="summary-bar">
+      <div class="summary-top">
+        <span class="price-label">Giá niêm yết tham khảo</span>
+        <span class="price-val" id="sumPrice"></span>
+      </div>
+      <div class="promo-tag" id="sumPromo" style="display:none"></div>
+      <button class="spec-jump" onclick="setTab('spec')">Xem thông số & trang bị phiên bản →</button>
+    </div>
+
     <div class="tabs">
-      <div class="tab active" id="tabAll" onclick="setTab('all')">Tất cả ảnh</div>
+      <div class="tab active" id="tabAll" onclick="setTab('all')">Tất cả</div>
       <div class="tab" id="tabExt" onclick="setTab('ext')">Ngoại thất</div>
       <div class="tab" id="tabInt" onclick="setTab('int')">Nội thất</div>
+      <div class="tab" id="tabSpec" onclick="setTab('spec')">Thông số</div>
     </div>
 
     <div id="galleryWrap" class="gallery"></div>
+    <div id="specWrap" class="card spec-panel"></div>
   </div>
 
   <div class="bottom-bar">
@@ -85,6 +123,16 @@
     let selectedColor = "";
     let currentTab = "all";
 
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    function getCurrentCar() {
+      const m = document.getElementById("dongXe").value;
+      const v = document.getElementById("phienBan").value;
+      return db.cars.find(c => c.dongXe === m && c.phienBan === v) || null;
+    }
+
     async function init() {
       try {
         const res = await fetch(API_URL);
@@ -95,7 +143,7 @@
 
         const models = [...new Set(db.cars.map(c => c.dongXe))];
         const sel = document.getElementById("dongXe");
-        sel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join("");
+        sel.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
 
         const params = new URLSearchParams(window.location.search);
         if (params.get("xe") && models.includes(params.get("xe"))) sel.value = params.get("xe");
@@ -110,35 +158,33 @@
       const m = document.getElementById("dongXe").value;
       const versions = db.cars.filter(c => c.dongXe === m);
       const selV = document.getElementById("phienBan");
-      selV.innerHTML = versions.map(v => `<option value="${v.phienBan}">${v.phienBan}</option>`).join("");
+      selV.innerHTML = versions.map(v => `<option value="${esc(v.phienBan)}">${esc(v.phienBan)}</option>`).join("");
       if (preVersion && versions.some(v => v.phienBan === preVersion)) selV.value = preVersion;
       onVersionChange(preColor);
     }
 
     function onVersionChange(preColor) {
-      const m = document.getElementById("dongXe").value;
-      const v = document.getElementById("phienBan").value;
-      const found = db.cars.find(c => c.dongXe === m && c.phienBan === v);
-      const colors = found ? found.mauSac : [];
+      const car = getCurrentCar();
+      const colors = car ? car.mauSac : [];
       selectedColor = (preColor && colors.includes(preColor)) ? preColor : (colors[0] || "");
       renderColors(colors);
-      renderGallery();
+      renderSummaryAndSpecs(car);
+      renderView();
     }
 
     function renderColors(colors) {
       const wrap = document.getElementById("colorChips");
       wrap.innerHTML = colors.map(c =>
-        `<div class="chip ${c === selectedColor ? 'active' : ''}" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${c}</div>`
+        `<div class="chip ${c === selectedColor ? 'active' : ''}" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${esc(c)}</div>`
       ).join("");
     }
 
     function selectColor(c) {
       selectedColor = c;
-      const m = document.getElementById("dongXe").value;
-      const v = document.getElementById("phienBan").value;
-      const found = db.cars.find(x => x.dongXe === m && x.phienBan === v);
-      renderColors(found ? found.mauSac : []);
-      renderGallery();
+      const car = getCurrentCar();
+      renderColors(car ? car.mauSac : []);
+      if (currentTab === "spec") setTab("all");
+      else renderView();
     }
 
     function setTab(t) {
@@ -146,10 +192,71 @@
       document.getElementById("tabAll").classList.toggle("active", t === "all");
       document.getElementById("tabExt").classList.toggle("active", t === "ext");
       document.getElementById("tabInt").classList.toggle("active", t === "int");
-      renderGallery();
+      document.getElementById("tabSpec").classList.toggle("active", t === "spec");
+      renderView();
     }
 
-    function renderGallery() {
+    function renderSummaryAndSpecs(car) {
+      const bar = document.getElementById("summaryBar");
+      const specWrap = document.getElementById("specWrap");
+      if (!car) {
+        bar.style.display = "none";
+        specWrap.innerHTML = "";
+        return;
+      }
+
+      // Khung tóm tắt giá & ưu đãi
+      if (car.giaNiemYet || car.uuDai) {
+        bar.style.display = "block";
+        document.getElementById("sumPrice").innerText = car.giaNiemYet || "Liên hệ";
+        const promoEl = document.getElementById("sumPromo");
+        if (car.uuDai) {
+          promoEl.style.display = "block";
+          promoEl.innerText = "🎁 " + car.uuDai;
+        } else {
+          promoEl.style.display = "none";
+        }
+      } else {
+        bar.style.display = "none";
+      }
+
+      // Nội dung tab Thông số
+      const rows = [];
+      if (car.giaNiemYet) rows.push(`<div class="spec-row"><span class="spec-key">Giá niêm yết</span><span class="spec-val" style="font-weight:700;color:#c81e1e">${esc(car.giaNiemYet)}</span></div>`);
+      if (car.uuDai) rows.push(`<div class="spec-row"><span class="spec-key">Ưu đãi hiện hành</span><span class="spec-val" style="color:#0f5132">${esc(car.uuDai)}</span></div>`);
+      if (car.dongCo) rows.push(`<div class="spec-row"><span class="spec-key">Động cơ & Vận hành</span><span class="spec-val">${esc(car.dongCo)}</span></div>`);
+      if (car.kichThuoc) rows.push(`<div class="spec-row"><span class="spec-key">Kích thước & Chỗ ngồi</span><span class="spec-val">${esc(car.kichThuoc)}</span></div>`);
+
+      if (car.trangBi) {
+        const items = car.trangBi.split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
+        const listHtml = items.map(item => `<li>${esc(item)}</li>`).join("");
+        rows.push(`<div class="spec-row"><span class="spec-key">Trang bị nổi bật</span><ul class="feature-list">${listHtml}</ul></div>`);
+      }
+
+      let html = rows.length
+        ? rows.join("")
+        : `<div class="empty">Chưa cập nhật thông số chi tiết cho <b>${esc(car.dongXe)} ${esc(car.phienBan)}</b>.<br>Bạn có thể bổ sung ngay tại các cột D–I trong tab <b>Cau_Hinh_Xe</b>.</div>`;
+
+      if (car.brochure) {
+        html += `<button class="btn-brochure" onclick="openExternal('${car.brochure.replace(/'/g, "\\'")}')">📄 Xem Brochure / Bảng thông số đầy đủ</button>`;
+      }
+
+      specWrap.innerHTML = html;
+    }
+
+    function renderView() {
+      const galleryWrap = document.getElementById("galleryWrap");
+      const specWrap = document.getElementById("specWrap");
+
+      if (currentTab === "spec") {
+        galleryWrap.style.display = "none";
+        specWrap.style.display = "block";
+        return;
+      }
+
+      specWrap.style.display = "none";
+      galleryWrap.style.display = "grid";
+
       const m = document.getElementById("dongXe").value;
       const v = document.getElementById("phienBan").value;
       const list = db.photos.filter(p => {
@@ -159,12 +266,11 @@
         return (p.loai === "Ngoại thất" && p.mau === selectedColor) || p.loai === "Nội thất";
       });
 
-      const wrap = document.getElementById("galleryWrap");
       if (!list.length) {
-        wrap.innerHTML = `<div class="empty" style="grid-column:1/-1">Chưa có ảnh cho <b>${m} ${v} — ${selectedColor}</b>.<br>Hãy nạp ảnh từ Web App trên điện thoại.</div>`;
+        galleryWrap.innerHTML = `<div class="empty" style="grid-column:1/-1">Chưa có ảnh cho <b>${esc(m)} ${esc(v)} — ${esc(selectedColor)}</b>.<br>Hãy nạp ảnh từ Web App trên điện thoại.</div>`;
         return;
       }
-      wrap.innerHTML = list.map(p => `<img src="${p.url}" loading="lazy" onclick="openModal('${p.url}')">`).join("");
+      galleryWrap.innerHTML = list.map(p => `<img src="${esc(p.url)}" loading="lazy" onclick="openModal('${p.url.replace(/'/g, "\\'")}')">`).join("");
     }
 
     function openModal(url) {
@@ -182,8 +288,16 @@
       const base = window.location.origin + window.location.pathname;
       const shareUrl = `${base}?xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}&mau=${encodeURIComponent(selectedColor)}`;
       navigator.clipboard.writeText(shareUrl).then(() => {
-        alert("Đã sao chép link xem ảnh " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
+        alert("Đã sao chép link xem ảnh & thông số " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
       });
+    }
+
+    function openExternal(url) {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown") {
+        window.Telegram.WebApp.openLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
     }
 
     function openZalo() {
