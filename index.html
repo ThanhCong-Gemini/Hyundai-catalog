@@ -96,7 +96,7 @@
     .cmp-price { font-weight: 800; color: #c81e1e; font-size: 14px; }
     .cmp-feat-unique { background: #fef9c3; padding: 1px 4px; border-radius: 4px; font-weight: 600; color: #854d0e; }
 
-    /* Giao diện Phong thủy chọn màu theo tuổi */
+    /* Giao diện Phong thủy & Chọn ngày đẹp lấy xe */
     .fengshui-panel { display: none; }
     .fs-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
     .fs-input-row input { flex: 1; font-size: 16px; font-weight: 700; }
@@ -117,6 +117,22 @@
     .fs-chip-good { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
     .fs-chip-mid { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
     .fs-chip-bad { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+    /* Khối Chọn ngày đẹp lấy xe */
+    .date-box { margin-top: 16px; padding-top: 14px; border-top: 2px dashed #cbd5e1; }
+    .date-title { font-size: 15px; font-weight: 800; color: var(--primary); margin: 0 0 10px; }
+    .date-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .date-filters .full { grid-column: 1 / -1; }
+    .date-month-head { font-size: 12.5px; font-weight: 800; color: var(--primary); background: #eff6ff; padding: 6px 10px; border-radius: 6px; margin: 10px 0 6px; text-transform: uppercase; }
+    .date-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fff; }
+    .date-item.top { border-color: #86efac; background: #f0fdf4; }
+    .date-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .date-main { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .date-rank { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px; }
+    .rank-top { background: #16a34a; color: #fff; }
+    .rank-good { background: #2563eb; color: #fff; }
+    .date-meta { font-size: 12.5px; color: #334155; line-height: 1.45; }
+    .date-hours { font-size: 12px; color: #0f5132; margin-top: 4px; font-weight: 600; }
 
     /* Thanh hành động dưới cùng */
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 12px; display: flex; gap: 8px; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 30; }
@@ -163,7 +179,7 @@
       <div class="summary-actions">
         <button class="spec-jump" onclick="setTab('spec')">🧮 Tính lăn bánh →</button>
         <button class="spec-jump" onclick="setTab('compare')">⚖️ So sánh xe →</button>
-        <button class="spec-jump" onclick="setTab('phongthuy')">🔮 Xem màu hợp tuổi →</button>
+        <button class="spec-jump" onclick="setTab('phongthuy')">🔮 Màu hợp tuổi & Ngày lấy xe →</button>
       </div>
     </div>
 
@@ -213,6 +229,25 @@
         <button class="btn-fs" onclick="renderPhongThuy()">Xem mệnh</button>
       </div>
       <div id="fsResultWrap"></div>
+
+      <div class="date-box">
+        <h3 class="date-title">📅 Tư vấn ngày đẹp lấy xe theo tuổi & màu xe</h3>
+        <div class="date-filters">
+          <div class="full">
+            <label>Màu xe dự kiến lấy</label>
+            <select id="fsPickupColor" onchange="renderGoodDates()"></select>
+          </div>
+          <div>
+            <label>Chọn năm lấy xe</label>
+            <select id="fsPickupYear" onchange="renderGoodDates()"></select>
+          </div>
+          <div>
+            <label>Phạm vi thời gian</label>
+            <select id="fsPickupMonth" onchange="renderGoodDates()"></select>
+          </div>
+        </div>
+        <div id="fsDatesWrap"></div>
+      </div>
     </div>
   </div>
 
@@ -245,9 +280,27 @@
       tinh12: { label: "Tỉnh 12% trước bạ (Biển 1 tr)", tax: 0.12, plate: 1000000 }
     };
 
-    // ==================== DỮ LIỆU NGŨ HÀNH & NẠP ÂM ====================
-    const CANS = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
-    const CHIS = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
+    // ==================== DỮ LIỆU NGŨ HÀNH, NẠP ÂM & LỊCH CAN CHI ====================
+    const CANS_STD = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+    const CHIS_STD = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+    const WEEKDAYS_VI = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+    // Giờ Hoàng Đạo trong khung giờ làm việc showroom (7h - 19h) theo Chi ngày (0=Tý .. 11=Hợi)
+    const GOLDEN_HOURS_SHOWROOM = {
+      0: "11h–13h (Ngọ), 15h–17h (Thân), 17h–19h (Dậu)",
+      1: "9h–11h (Tỵ), 15h–17h (Thân)",
+      2: "7h–9h (Thìn), 9h–11h (Tỵ), 13h–15h (Mùi)",
+      3: "11h–13h (Ngọ), 13h–15h (Mùi), 17h–19h (Dậu)",
+      4: "7h–9h (Thìn), 9h–11h (Tỵ), 15h–17h (Thân), 17h–19h (Dậu)",
+      5: "7h–9h (Thìn), 11h–13h (Ngọ), 13h–15h (Mùi)",
+      6: "11h–13h (Ngọ), 15h–17h (Thân), 17h–19h (Dậu)",
+      7: "9h–11h (Tỵ), 15h–17h (Thân)",
+      8: "7h–9h (Thìn), 9h–11h (Tỵ), 13h–15h (Mùi)",
+      9: "11h–13h (Ngọ), 13h–15h (Mùi), 17h–19h (Dậu)",
+      10: "7h–9h (Thìn), 9h–11h (Tỵ), 15h–17h (Thân), 17h–19h (Dậu)",
+      11: "7h–9h (Thìn), 11h–13h (Ngọ), 13h–15h (Mùi)"
+    };
+
     const NAP_AM_LIST = [
       { name: "Hải Trung Kim (Vàng trong biển)", key: "kim" },
       { name: "Lư Trung Hỏa (Lửa trong lò)", key: "hoa" },
@@ -283,41 +336,43 @@
 
     const MENH_INFO = {
       kim: {
-        label: "Mệnh Kim",
+        label: "Mệnh Kim", short: "Kim",
         sinhKey: "tho", kyKey: "hoa",
         sinhText: "Vàng cát, Vàng mờ, Ghi vàng, Nâu đất (Thổ sinh Kim — rất tốt, hút tài lộc & an tâm lái xe)",
         hopText: "Trắng, Trắng mờ, Bạc, Xám kim loại (Bản mệnh Kim — bền vững, dễ đi)",
         kyText: "Đỏ, Cam, Hồng, Tím (Hỏa khắc Kim — nên hạn chế)"
       },
       moc: {
-        label: "Mệnh Mộc",
+        label: "Mệnh Mộc", short: "Mộc",
         sinhKey: "thuy", kyKey: "kim",
         sinhText: "Đen, Xanh dương, Xanh nước biển (Thủy sinh Mộc — rất tốt, thuận lợi công việc)",
         hopText: "Xanh lục bảo, Xanh lá cây (Bản mệnh Mộc — hài hòa, dễ chịu)",
         kyText: "Trắng, Trắng mờ, Bạc, Xám kim loại (Kim khắc Mộc — nên hạn chế)"
       },
       thuy: {
-        label: "Mệnh Thủy",
+        label: "Mệnh Thủy", short: "Thủy",
         sinhKey: "kim", kyKey: "tho",
         sinhText: "Trắng, Trắng mờ, Bạc, Xám kim loại (Kim sinh Thủy — rất tốt, nâng đỡ bản mệnh)",
         hopText: "Đen, Xanh dương, Xanh nước biển (Bản mệnh Thủy — ổn định, tự tin)",
         kyText: "Vàng cát, Vàng mờ, Ghi vàng, Nâu đất (Thổ khắc Thủy — nên hạn chế)"
       },
       hoa: {
-        label: "Mệnh Hỏa",
+        label: "Mệnh Hỏa", short: "Hỏa",
         sinhKey: "moc", kyKey: "thuy",
         sinhText: "Xanh lục bảo, Xanh lá cây (Mộc sinh Hỏa — rất tốt, tiếp thêm năng lượng)",
         hopText: "Đỏ, Cam, Hồng, Tím (Bản mệnh Hỏa — nổi bật, mạnh mẽ)",
         kyText: "Đen, Xanh dương, Xanh nước biển (Thủy khắc Hỏa — nên hạn chế)"
       },
       tho: {
-        label: "Mệnh Thổ",
+        label: "Mệnh Thổ", short: "Thổ",
         sinhKey: "hoa", kyKey: "moc",
         sinhText: "Đỏ, Cam, Hồng, Tím (Hỏa sinh Thổ — rất tốt, vượng khí & may mắn)",
         hopText: "Vàng cát, Vàng mờ, Ghi vàng, Nâu đất (Bản mệnh Thổ — chắc chắn, bền bỉ)",
         kyText: "Xanh lục bảo, Xanh lá cây (Mộc khắc Thổ — nên hạn chế)"
       }
     };
+
+    const ALL_COMMON_COLORS = ["Trắng", "Đen", "Đỏ", "Bạc", "Xám kim loại", "Ghi vàng", "Vàng cát", "Xanh dương", "Xanh lục bảo", "Xanh nước biển", "Trắng mờ", "Vàng mờ"];
 
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
@@ -332,6 +387,7 @@
     let lastEstimateText = "";
     let lastCompareText = "";
     let lastFengShuiText = "";
+    let lastGoodDatesText = "";
 
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
@@ -378,9 +434,38 @@
       document.getElementById("errorBanner").style.display = "block";
     }
 
+    function initPickupDateSelectors() {
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth() + 1;
+
+      const selYear = document.getElementById("fsPickupYear");
+      selYear.innerHTML = [curYear, curYear + 1].map(y => `<option value="${y}">Năm ${y}</option>`).join("");
+      selYear.value = String(curYear);
+
+      const selMonth = document.getElementById("fsPickupMonth");
+      let mHtml = `<option value="all">Cả năm (Lọc ngày Đại Cát)</option>`;
+      for (let m = 1; m <= 12; m++) {
+        mHtml += `<option value="${m}">Tháng ${m}</option>`;
+      }
+      selMonth.innerHTML = mHtml;
+      selMonth.value = String(curMonth);
+    }
+
+    function syncPickupColorSelector() {
+      const car = getCurrentCar();
+      const colors = (car && car.mauSac && car.mauSac.length) ? car.mauSac : ALL_COMMON_COLORS;
+      const sel = document.getElementById("fsPickupColor");
+      const prev = sel.value;
+      sel.innerHTML = colors.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (selectedColor && colors.includes(selectedColor)) sel.value = selectedColor;
+      else if (prev && colors.includes(prev)) sel.value = prev;
+    }
+
     async function init() {
       document.getElementById("errorBanner").style.display = "none";
       document.getElementById("subtitle").innerText = "Đang tải dữ liệu xe và hình ảnh...";
+      initPickupDateSelectors();
 
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
@@ -450,6 +535,7 @@
       selectedColor = (preColor && colors.includes(preColor)) ? preColor : (colors[0] || "");
       renderColors(colors);
       renderSummaryAndSpecs(car);
+      syncPickupColorSelector();
       if (currentTab === "compare") syncCompareFromMain();
       if (currentTab === "phongthuy") renderPhongThuy();
       renderView();
@@ -466,6 +552,7 @@
       selectedColor = c;
       const car = getCurrentCar();
       renderColors(car ? car.mauSac : []);
+      syncPickupColorSelector();
       if (currentTab === "spec" || currentTab === "compare" || currentTab === "phongthuy") setTab("all");
       else renderView();
     }
@@ -484,12 +571,13 @@
         else syncCompareFromMain();
       }
       if (t === "phongthuy") {
+        syncPickupColorSelector();
         renderPhongThuy();
       }
       renderView();
     }
 
-    // ==================== LOGIC PHONG THỦY CHỌN MÀU THEO TUỔI ====================
+    // ==================== PHONG THỦY MÀU XE & NGÀY ĐẸP LẤY XE ====================
     function getColorElement(colorName) {
       const s = String(colorName || "").toLowerCase();
       if (/xanh lục|xanh lá|lục bảo/.test(s)) return "moc";
@@ -501,25 +589,118 @@
     }
 
     function getDestinyByYear(year) {
-      const can = CANS[year % 10];
-      const chi = CHIS[year % 12];
+      const stemIdx = (((year - 4) % 10) + 10) % 10;
+      const chiIdx = (((year - 4) % 12) + 12) % 12;
       const cycleIdx = (((year - 4) % 60) + 60) % 60;
       const napAm = NAP_AM_LIST[Math.floor(cycleIdx / 2)];
       return {
         year,
-        canChi: `${can} ${chi}`,
+        stemIdx,
+        chiIdx,
+        canChi: `${CANS_STD[stemIdx]} ${CHIS_STD[chiIdx]}`,
         napAm: napAm.name,
         menhKey: napAm.key,
         info: MENH_INFO[napAm.key]
       };
     }
 
+    // Tính Julian Day Number để xác định chính xác Can Chi & Nạp Âm của mọi ngày dương lịch
+    function getJDN(y, m, d) {
+      const a = Math.floor((14 - m) / 12);
+      const y2 = y + 4800 - a;
+      const m2 = m + 12 * a - 3;
+      return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+    }
+
+    function getDayInfo(y, m, d) {
+      const jdn = getJDN(y, m, d);
+      const stemIdx = (jdn + 9) % 10;
+      const chiIdx = (jdn + 1) % 12;
+      const cycleIdx = ((jdn + 49) % 60 + 60) % 60;
+      const napAm = NAP_AM_LIST[Math.floor(cycleIdx / 2)];
+      const dt = new Date(y, m - 1, d);
+      return {
+        y, m, d,
+        weekday: WEEKDAYS_VI[dt.getDay()],
+        canChi: `${CANS_STD[stemIdx]} ${CHIS_STD[chiIdx]}`,
+        chiIdx,
+        napAm: napAm.name,
+        menhKey: napAm.key,
+        menhShort: MENH_INFO[napAm.key].short,
+        hours: GOLDEN_HOURS_SHOWROOM[chiIdx]
+      };
+    }
+
+    function evaluatePickupDay(day, user, colorEl) {
+      // Loại ngày Lục Xung với tuổi (Tý-Ngọ, Sửu-Mùi, Dần-Thân, Mão-Dậu, Thìn-Tuất, Tỵ-Hợi)
+      if ((day.chiIdx + 6) % 12 === user.chiIdx) return null;
+      // Loại ngày có Ngũ hành khắc Bản mệnh khách
+      if (day.menhKey === user.info.kyKey) return null;
+
+      let score = 0;
+      const reasons = [];
+
+      // 1. Quan hệ Địa Chi (Tam hợp / Lục hợp với tuổi)
+      const diffChi = (day.chiIdx - user.chiIdx + 12) % 12;
+      if (diffChi === 4 || diffChi === 8) {
+        score += 3;
+        reasons.push("Tam hợp tuổi");
+      } else if ((day.chiIdx + user.chiIdx) % 12 === 1) {
+        score += 3;
+        reasons.push("Lục hợp tuổi");
+      }
+
+      // 2. Quan hệ Ngũ hành ngày với Bản mệnh khách
+      if (day.menhKey === user.info.sinhKey) {
+        score += 3;
+        reasons.push(`Ngày ${day.menhShort} sinh ${user.info.label}`);
+      } else if (day.menhKey === user.menhKey) {
+        score += 2;
+        reasons.push(`Ngày ${day.menhShort} tương hợp mệnh`);
+      } else {
+        score += 1;
+      }
+
+      // 3. Quan hệ Ngũ hành ngày với Màu xe dự kiến lấy
+      if (colorEl && MENH_INFO[colorEl]) {
+        const cInfo = MENH_INFO[colorEl];
+        if (day.menhKey === cInfo.sinhKey) {
+          score += 2;
+          reasons.push(`Ngày trợ màu xe (${cInfo.short})`);
+        } else if (day.menhKey === colorEl) {
+          score += 1;
+          reasons.push(`Hài hòa màu xe (${cInfo.short})`);
+        } else if (day.menhKey === cInfo.kyKey) {
+          score -= 1;
+        }
+      }
+
+      if (score < 4) return null;
+      return {
+        ...day,
+        score,
+        isTop: score >= 6,
+        reasonText: reasons.join(" • ")
+      };
+    }
+
+    function pickColorForDates(colorName) {
+      const sel = document.getElementById("fsPickupColor");
+      if ([...sel.options].some(o => o.value === colorName)) {
+        sel.value = colorName;
+        renderGoodDates();
+        document.getElementById("fsDatesWrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
     function renderPhongThuy() {
       const wrap = document.getElementById("fsResultWrap");
       const year = parseInt(document.getElementById("fsYear").value, 10);
       if (!year || year < 1940 || year > 2026) {
-        wrap.innerHTML = `<div class="empty">Hãy nhập năm sinh dương lịch hợp lệ (từ 1940 đến 2026) để tra cứu mệnh và màu xe hợp tuổi.</div>`;
+        wrap.innerHTML = `<div class="empty">Hãy nhập năm sinh dương lịch hợp lệ (từ 1940 đến 2026) để tra cứu mệnh, màu xe và ngày đẹp lấy xe.</div>`;
+        document.getElementById("fsDatesWrap").innerHTML = "";
         lastFengShuiText = "";
+        lastGoodDatesText = "";
         return;
       }
 
@@ -543,25 +724,25 @@
 
         carMatchHtml = `
           <div class="fs-car-match">
-            <div class="fs-match-title">🚗 Gợi ý màu thực tế trên ${esc(car.dongXe)} ${esc(car.phienBan)} (bấm vào màu để xem ảnh):</div>
+            <div class="fs-match-title">🚗 Gợi ý màu trên ${esc(car.dongXe)} ${esc(car.phienBan)} (bấm màu để chọn xem ảnh hoặc lọc ngày lấy xe):</div>
             ${goodColors.length ? `
               <div style="font-size:12px;color:#065f46;font-weight:700;margin-bottom:5px">✅ Màu hợp tuổi nên chọn:</div>
               <div class="fs-chip-group">
-                ${goodColors.map(x => `<button class="fs-chip fs-chip-good" onclick="selectColor('${x.name.replace(/'/g, "\\'")}')">${esc(x.name)} (${x.tag})</button>`).join("")}
+                ${goodColors.map(x => `<button class="fs-chip fs-chip-good" onclick="pickColorForDates('${x.name.replace(/'/g, "\\'")}')">${esc(x.name)} (${x.tag})</button>`).join("")}
               </div>
             ` : `<div style="font-size:12.5px;color:#64748b;margin-bottom:8px">Mẫu xe này hiện chưa có màu Tương sinh/Tương hợp trực tiếp.</div>`}
 
             ${midColors.length ? `
               <div style="font-size:12px;color:#475569;font-weight:700;margin-bottom:5px">➖ Màu trung tính (có thể cân nhắc):</div>
               <div class="fs-chip-group">
-                ${midColors.map(c => `<button class="fs-chip fs-chip-mid" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${esc(c)}</button>`).join("")}
+                ${midColors.map(c => `<button class="fs-chip fs-chip-mid" onclick="pickColorForDates('${c.replace(/'/g, "\\'")}')">${esc(c)}</button>`).join("")}
               </div>
             ` : ""}
 
             ${badColors.length ? `
               <div style="font-size:12px;color:#991b1b;font-weight:700;margin-bottom:5px">⚠️ Màu khắc mệnh (nên hạn chế):</div>
               <div class="fs-chip-group">
-                ${badColors.map(c => `<button class="fs-chip fs-chip-bad" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${esc(c)}</button>`).join("")}
+                ${badColors.map(c => `<button class="fs-chip fs-chip-bad" onclick="pickColorForDates('${c.replace(/'/g, "\\'")}')">${esc(c)}</button>`).join("")}
               </div>
             ` : ""}
           </div>
@@ -594,9 +775,7 @@
         </div>
 
         ${carMatchHtml}
-
         <button class="btn-copy-est" onclick="copyFengShui()">📋 Copy tư vấn màu hợp tuổi gửi khách</button>
-        <div class="calc-note">* Thông tin mang tính tham khảo theo Ngũ Hành Nạp Âm truyền thống (áp dụng cho năm sinh dương lịch; khách sinh đầu năm dương lịch trước Tết Âm lịch có thể tra theo năm trước đó).</div>
       `;
 
       lastFengShuiText =
@@ -606,12 +785,132 @@
         `• Màu Tương hợp (Tốt): ${d.info.hopText}\n` +
         `• Màu Kỵ (Nên hạn chế): ${d.info.kyText}` +
         carMatchText;
+
+      renderGoodDates();
+    }
+
+    function renderGoodDates() {
+      const wrap = document.getElementById("fsDatesWrap");
+      const birthYear = parseInt(document.getElementById("fsYear").value, 10);
+      if (!birthYear || birthYear < 1940 || birthYear > 2026) {
+        wrap.innerHTML = "";
+        lastGoodDatesText = "";
+        return;
+      }
+
+      const user = getDestinyByYear(birthYear);
+      const colorName = document.getElementById("fsPickupColor").value || selectedColor || "Trắng";
+      const colorEl = getColorElement(colorName);
+      const targetYear = parseInt(document.getElementById("fsPickupYear").value, 10) || new Date().getFullYear();
+      const monthVal = document.getElementById("fsPickupMonth").value;
+      const isFullYear = (monthVal === "all");
+      const targetMonth = isFullYear ? 0 : parseInt(monthVal, 10);
+
+      const today = new Date();
+      const todayFloor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      const monthsToScan = isFullYear ? [1,2,3,4,5,6,7,8,9,10,11,12] : [targetMonth];
+      const grouped = [];
+      let totalFound = 0;
+
+      monthsToScan.forEach(m => {
+        const daysInMonth = new Date(targetYear, m, 0).getDate();
+        const found = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(targetYear, m - 1, d);
+          if (dt < todayFloor) continue; // Chỉ gợi ý từ hôm nay trở đi
+          const info = getDayInfo(targetYear, m, d);
+          const evalRes = evaluatePickupDay(info, user, colorEl);
+          if (evalRes) found.push(evalRes);
+        }
+
+        // Nếu xem cả năm thì lọc ưu tiên ngày Đại Cát (hoặc tối đa 3 ngày điểm cao nhất mỗi tháng) cho gọn
+        let displayList = found;
+        if (isFullYear) {
+          const topOnly = found.filter(x => x.isTop);
+          displayList = (topOnly.length ? topOnly : found.sort((a, b) => b.score - a.score).slice(0, 3))
+            .sort((a, b) => a.d - b.d);
+        } else {
+          displayList = found.sort((a, b) => b.score - a.score || a.d - b.d).slice(0, 10).sort((a, b) => a.d - b.d);
+        }
+
+        if (displayList.length) {
+          grouped.push({ month: m, items: displayList });
+          totalFound += displayList.length;
+        }
+      });
+
+      const car = getCurrentCar();
+      const carLabel = car ? `${car.dongXe} ${car.phienBan}` : "Xe Hyundai";
+
+      // Cảnh báo nhẹ nếu khách chọn màu khắc mệnh
+      let colorAlert = "";
+      if (colorEl === user.info.kyKey) {
+        colorAlert = `<div class="fs-box fs-bad" style="margin-bottom:10px"><b>Lưu ý màu xe:</b> Màu <b>${esc(colorName)}</b> thuộc hành khắc với ${esc(user.info.label)}. Hệ thống ưu tiên chọn các ngày trung hòa & trợ bản mệnh để khách yên tâm hơn.</div>`;
+      }
+
+      if (!totalFound) {
+        wrap.innerHTML = colorAlert + `<div class="empty">Không còn ngày đẹp nào từ hôm nay trở đi trong khoảng thời gian đã chọn. Hãy chuyển sang tháng tiếp theo hoặc năm sau.</div>`;
+        lastGoodDatesText = "";
+        return;
+      }
+
+      let html = colorAlert;
+      let textLines = [
+        `📅 LỊCH NGÀY ĐẸP LẤY XE ${carLabel.toUpperCase()} (MÀU ${colorName.toUpperCase()})`,
+        `• Chủ xe: Sinh năm ${user.year} (${user.canChi} — ${user.info.label})`,
+        `• Thời gian: ${isFullYear ? `Cả năm ${targetYear} (Ngày Đại Cát)` : `Tháng ${targetMonth}/${targetYear}`}`,
+        `---`
+      ];
+
+      grouped.forEach(g => {
+        if (isFullYear) {
+          html += `<div class="date-month-head">Tháng ${g.month}/${targetYear} (${g.items.length} ngày đẹp)</div>`;
+          textLines.push(`\n📌 THÁNG ${g.month}/${targetYear}:`);
+        }
+        g.items.forEach(item => {
+          const dd = String(item.d).padStart(2, "0");
+          const mm = String(item.m).padStart(2, "0");
+          const dateStr = `${item.weekday}, ${dd}/${mm}/${item.y}`;
+          const badge = item.isTop
+            ? `<span class="date-rank rank-top">★ Đại Cát</span>`
+            : `<span class="date-rank rank-good">Ngày Tốt</span>`;
+
+          html += `
+            <div class="date-item ${item.isTop ? 'top' : ''}">
+              <div class="date-item-top">
+                <span class="date-main">${dateStr}</span>
+                ${badge}
+              </div>
+              <div class="date-meta">Ngày <b>${esc(item.canChi)}</b> (${esc(item.napAm)})<br>${esc(item.reasonText)}</div>
+              <div class="date-hours">⏰ Giờ đẹp nhận xe: ${esc(item.hours)}</div>
+            </div>
+          `;
+
+          textLines.push(`• ${dateStr} (${item.isTop ? "Đại Cát" : "Ngày Tốt"} — Ngày ${item.canChi}): ${item.reasonText} | Giờ đẹp: ${item.hours}`);
+        });
+      });
+
+      html += `
+        <button class="btn-copy-est" onclick="copyGoodDates()">📋 Copy lịch ngày đẹp lấy xe gửi khách</button>
+        <div class="calc-note">* Lịch ngày đẹp tính theo Can Chi, Ngũ Hành Nạp Âm & Giờ Hoàng Đạo truyền thống (mang tính tham khảo; có thể linh hoạt chọn thêm theo giờ thuận tiện của gia đình và lịch bàn giao đại lý).</div>
+      `;
+
+      wrap.innerHTML = html;
+      lastGoodDatesText = textLines.join("\n");
     }
 
     function copyFengShui() {
       if (!lastFengShuiText) return;
       navigator.clipboard.writeText(lastFengShuiText).then(() => {
         alert("Đã sao chép tư vấn màu xe hợp tuổi để dán gửi Zalo/Messenger!");
+      });
+    }
+
+    function copyGoodDates() {
+      if (!lastGoodDatesText) return;
+      navigator.clipboard.writeText(lastGoodDatesText).then(() => {
+        alert("Đã sao chép danh sách ngày đẹp lấy xe & giờ Hoàng Đạo để dán gửi Zalo/Messenger!");
       });
     }
 
@@ -1082,7 +1381,7 @@
         const nam = document.getElementById("fsYear").value || "";
         const shareUrl = `${base}?tab=phongthuy&xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}${nam ? `&nam=${encodeURIComponent(nam)}` : ""}`;
         navigator.clipboard.writeText(shareUrl).then(() => {
-          alert(`Đã sao chép link xem màu ${m} ${v} hợp tuổi ${nam} để dán gửi Zalo/Messenger!`);
+          alert(`Đã sao chép link xem màu & ngày đẹp lấy xe ${m} ${v} cho tuổi ${nam} để dán gửi Zalo/Messenger!`);
         });
         return;
       }
