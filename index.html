@@ -16,6 +16,8 @@
     .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 10px 0 6px; text-transform: uppercase; }
     label:first-child { margin-top: 0; }
+    .sel-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+    .sel-grid label { margin-top: 0; }
     select, input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; color: var(--text); }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { padding: 7px 12px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
@@ -160,13 +162,21 @@
     </div>
 
     <div class="card">
-      <label>1. Chọn dòng xe</label>
-      <select id="dongXe" onchange="onModelChange()"></select>
+      <div class="sel-grid">
+        <div>
+          <label>1. Hãng xe</label>
+          <select id="hangXe" onchange="onBrandChange()"></select>
+        </div>
+        <div>
+          <label>2. Dòng xe</label>
+          <select id="dongXe" onchange="onModelChange()"></select>
+        </div>
+      </div>
 
-      <label>2. Chọn phiên bản</label>
+      <label>3. Chọn phiên bản</label>
       <select id="phienBan" onchange="onVersionChange()"></select>
 
-      <label>3. Chọn màu ngoại thất</label>
+      <label>4. Chọn màu ngoại thất</label>
       <div class="chips" id="colorChips"></div>
     </div>
 
@@ -198,17 +208,19 @@
     <div id="compareWrap" class="card compare-panel">
       <div class="cmp-mode-bar">
         <button class="cmp-mode-btn active" id="btnModeSame" onclick="setCompareMode('same')">Cùng dòng xe</button>
-        <button class="cmp-mode-btn" id="btnModeDiff" onclick="setCompareMode('diff')">Khác dòng xe</button>
+        <button class="cmp-mode-btn" id="btnModeDiff" onclick="setCompareMode('diff')">Khác dòng / Hãng khác</button>
       </div>
 
       <div class="cmp-selectors">
         <div class="cmp-col-box">
           <span class="cmp-badge badge-a">XE A</span>
+          <select id="cmpBrandA" onchange="onCmpBrandAChange()"></select>
           <select id="cmpModelA" onchange="onCmpModelAChange()"></select>
           <select id="cmpVerA" onchange="renderCompareTable()"></select>
         </div>
         <div class="cmp-col-box">
           <span class="cmp-badge badge-b">XE B</span>
+          <select id="cmpBrandB" onchange="onCmpBrandBChange()"></select>
           <select id="cmpModelB" onchange="onCmpModelBChange()"></select>
           <select id="cmpVerB" onchange="renderCompareTable()"></select>
         </div>
@@ -280,12 +292,19 @@
       tinh12: { label: "Tỉnh 12% trước bạ (Biển 1 tr)", tax: 0.12, plate: 1000000 }
     };
 
+    // Danh sách hãng xe tự động nhận diện từ tên dòng xe trong Google Sheets
+    const KNOWN_BRANDS = [
+      "Hyundai", "Toyota", "Mazda", "Kia", "Mitsubishi", "VinFast",
+      "Ford", "Honda", "Suzuki", "MG", "Subaru", "Peugeot", "Skoda",
+      "Nissan", "Isuzu", "Volkswagen", "BYD", "Omoda", "Jaecoo", "Lynk & Co",
+      "Mercedes", "BMW", "Audi", "Lexus", "Volvo"
+    ];
+
     // ==================== DỮ LIỆU NGŨ HÀNH, NẠP ÂM & LỊCH CAN CHI ====================
     const CANS_STD = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
     const CHIS_STD = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
     const WEEKDAYS_VI = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 
-    // Giờ Hoàng Đạo trong khung giờ làm việc showroom (7h - 19h) theo Chi ngày (0=Tý .. 11=Hợi)
     const GOLDEN_HOURS_SHOWROOM = {
       0: "11h–13h (Ngọ), 15h–17h (Thân), 17h–19h (Dậu)",
       1: "9h–11h (Tỵ), 15h–17h (Thân)",
@@ -393,6 +412,33 @@
       return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
     }
 
+    function detectBrand(car) {
+      if (car.hangXe) return String(car.hangXe).trim();
+      const raw = String(car.dongXe || "").trim();
+      const lower = raw.toLowerCase();
+      for (const b of KNOWN_BRANDS) {
+        const bl = b.toLowerCase();
+        if (lower === bl || lower.startsWith(bl + " ") || lower.startsWith(bl + "-")) return b;
+      }
+      return "Hyundai";
+    }
+
+    function getShortModelName(dongXe, brand) {
+      const raw = String(dongXe || "").trim();
+      const reg = new RegExp("^" + brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\s\\-]+", "i");
+      const stripped = raw.replace(reg, "").trim();
+      return stripped || raw;
+    }
+
+    function getBrands() {
+      const set = [...new Set(db.cars.map(c => c.hangXe))];
+      return set.sort((a, b) => {
+        if (a === "Hyundai") return -1;
+        if (b === "Hyundai") return 1;
+        return a.localeCompare(b, "vi");
+      });
+    }
+
     function parsePrice(str) {
       const n = Number(String(str || "").replace(/[^0-9]/g, ""));
       return isNaN(n) ? 0 : n;
@@ -404,15 +450,17 @@
 
     function isLargeCar(car) {
       const name = (car.dongXe + " " + car.phienBan + " " + (car.kichThuoc || "")).toLowerCase();
-      return /stargazer|custin|santa fe|palisade|6 chỗ|7 chỗ|8 chỗ/.test(name);
+      return /stargazer|custin|santa fe|palisade|xpander|veloz|carens|xl7|innova|carnival|everest|cx-8|sorento|fortuner|cr-v|6 chỗ|7 chỗ|8 chỗ/.test(name);
     }
 
     function calcOnRoad(car, areaKey) {
       const basePrice = parsePrice(car.giaNiemYet);
       if (basePrice <= 0) return 0;
       const area = AREAS[areaKey] || AREAS.tinh10;
+      const isEV = /vinfast|ioniq|thuần điện/i.test(car.dongXe + " " + (car.dongCo || ""));
+      const taxRate = isEV ? 0 : area.tax;
       const tnds = isLargeCar(car) ? FEE_CONFIG.tnds7 : FEE_CONFIG.tnds5;
-      return basePrice + (basePrice * area.tax) + area.plate + FEE_CONFIG.roadFee + tnds + FEE_CONFIG.regFee + FEE_CONFIG.serviceFee;
+      return basePrice + (basePrice * taxRate) + area.plate + FEE_CONFIG.roadFee + tnds + FEE_CONFIG.regFee + FEE_CONFIG.serviceFee;
     }
 
     function getCarThumb(car) {
@@ -486,22 +534,28 @@
           throw new Error("Không tìm thấy danh sách xe trong tab <b>Cau_Hinh_Xe</b>.");
         }
 
+        parsed.cars = parsed.cars.map(c => ({ ...c, hangXe: detectBrand(c) }));
         db = parsed;
+
         document.getElementById("title").innerText = "Kho Ảnh Hyundai — " + (db.sale.hoTen || "Tư vấn bán hàng");
         document.getElementById("subtitle").innerText = "Hotline: " + (db.sale.sdt || "");
 
-        const models = [...new Set(db.cars.map(c => c.dongXe))];
-        const sel = document.getElementById("dongXe");
-        sel.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+        const brands = getBrands();
+        const selBrand = document.getElementById("hangXe");
+        selBrand.innerHTML = brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
 
         document.getElementById("cmpArea").innerHTML = Object.entries(AREAS)
           .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
 
         const params = new URLSearchParams(window.location.search);
-        if (params.get("xe") && models.includes(params.get("xe"))) sel.value = params.get("xe");
+        const paramXe = params.get("xe");
+        if (paramXe) {
+          const matchedCar = db.cars.find(c => c.dongXe === paramXe);
+          if (matchedCar) selBrand.value = matchedCar.hangXe;
+        }
         if (params.get("nam")) document.getElementById("fsYear").value = params.get("nam");
 
-        onModelChange(params.get("ban"), params.get("mau"));
+        onBrandChange(paramXe, params.get("ban"), params.get("mau"));
 
         if (params.get("tab") === "compare") {
           initCompareSelectors(params.get("xe2"), params.get("ban2"));
@@ -518,6 +572,15 @@
           : err.message;
         showError("⚠️ <b>Không tải được dữ liệu xe:</b> " + detail);
       }
+    }
+
+    function onBrandChange(preModel, preVersion, preColor) {
+      const brand = document.getElementById("hangXe").value;
+      const models = [...new Set(db.cars.filter(c => c.hangXe === brand).map(c => c.dongXe))];
+      const sel = document.getElementById("dongXe");
+      sel.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(getShortModelName(m, brand))}</option>`).join("");
+      if (preModel && models.includes(preModel)) sel.value = preModel;
+      onModelChange(preVersion, preColor);
     }
 
     function onModelChange(preVersion, preColor) {
@@ -543,6 +606,10 @@
 
     function renderColors(colors) {
       const wrap = document.getElementById("colorChips");
+      if (!colors.length) {
+        wrap.innerHTML = `<span style="font-size:12.5px;color:#94a3b8">Chưa cập nhật bảng màu — xem tại tab Thông số hoặc So sánh</span>`;
+        return;
+      }
       wrap.innerHTML = colors.map(c =>
         `<div class="chip ${c === selectedColor ? 'active' : ''}" onclick="selectColor('${c.replace(/'/g, "\\'")}')">${esc(c)}</div>`
       ).join("");
@@ -604,7 +671,6 @@
       };
     }
 
-    // Tính Julian Day Number để xác định chính xác Can Chi & Nạp Âm của mọi ngày dương lịch
     function getJDN(y, m, d) {
       const a = Math.floor((14 - m) / 12);
       const y2 = y + 4800 - a;
@@ -632,15 +698,12 @@
     }
 
     function evaluatePickupDay(day, user, colorEl) {
-      // Loại ngày Lục Xung với tuổi (Tý-Ngọ, Sửu-Mùi, Dần-Thân, Mão-Dậu, Thìn-Tuất, Tỵ-Hợi)
       if ((day.chiIdx + 6) % 12 === user.chiIdx) return null;
-      // Loại ngày có Ngũ hành khắc Bản mệnh khách
       if (day.menhKey === user.info.kyKey) return null;
 
       let score = 0;
       const reasons = [];
 
-      // 1. Quan hệ Địa Chi (Tam hợp / Lục hợp với tuổi)
       const diffChi = (day.chiIdx - user.chiIdx + 12) % 12;
       if (diffChi === 4 || diffChi === 8) {
         score += 3;
@@ -650,7 +713,6 @@
         reasons.push("Lục hợp tuổi");
       }
 
-      // 2. Quan hệ Ngũ hành ngày với Bản mệnh khách
       if (day.menhKey === user.info.sinhKey) {
         score += 3;
         reasons.push(`Ngày ${day.menhShort} sinh ${user.info.label}`);
@@ -661,7 +723,6 @@
         score += 1;
       }
 
-      // 3. Quan hệ Ngũ hành ngày với Màu xe dự kiến lấy
       if (colorEl && MENH_INFO[colorEl]) {
         const cInfo = MENH_INFO[colorEl];
         if (day.menhKey === cInfo.sinhKey) {
@@ -724,7 +785,7 @@
 
         carMatchHtml = `
           <div class="fs-car-match">
-            <div class="fs-match-title">🚗 Gợi ý màu trên ${esc(car.dongXe)} ${esc(car.phienBan)} (bấm màu để chọn xem ảnh hoặc lọc ngày lấy xe):</div>
+            <div class="fs-match-title">🚗 Gợi ý màu trên ${esc(car.dongXe)} ${esc(car.phienBan)} (bấm màu để lọc ngày lấy xe):</div>
             ${goodColors.length ? `
               <div style="font-size:12px;color:#065f46;font-weight:700;margin-bottom:5px">✅ Màu hợp tuổi nên chọn:</div>
               <div class="fs-chip-group">
@@ -818,13 +879,12 @@
         const found = [];
         for (let d = 1; d <= daysInMonth; d++) {
           const dt = new Date(targetYear, m - 1, d);
-          if (dt < todayFloor) continue; // Chỉ gợi ý từ hôm nay trở đi
+          if (dt < todayFloor) continue;
           const info = getDayInfo(targetYear, m, d);
           const evalRes = evaluatePickupDay(info, user, colorEl);
           if (evalRes) found.push(evalRes);
         }
 
-        // Nếu xem cả năm thì lọc ưu tiên ngày Đại Cát (hoặc tối đa 3 ngày điểm cao nhất mỗi tháng) cho gọn
         let displayList = found;
         if (isFullYear) {
           const topOnly = found.filter(x => x.isTop);
@@ -843,7 +903,6 @@
       const car = getCurrentCar();
       const carLabel = car ? `${car.dongXe} ${car.phienBan}` : "Xe Hyundai";
 
-      // Cảnh báo nhẹ nếu khách chọn màu khắc mệnh
       let colorAlert = "";
       if (colorEl === user.info.kyKey) {
         colorAlert = `<div class="fs-box fs-bad" style="margin-bottom:10px"><b>Lưu ý màu xe:</b> Màu <b>${esc(colorName)}</b> thuộc hành khắc với ${esc(user.info.label)}. Hệ thống ưu tiên chọn các ngày trung hòa & trợ bản mệnh để khách yên tâm hơn.</div>`;
@@ -914,26 +973,34 @@
       });
     }
 
-    // ==================== LOGIC SO SÁNH 2 XE ====================
+    // ==================== LOGIC SO SÁNH 2 XE (PHÂN THEO HÃNG) ====================
     function initCompareSelectors(preModelB, preVerB) {
-      const models = [...new Set(db.cars.map(c => c.dongXe))];
-      const optHtml = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
-      document.getElementById("cmpModelA").innerHTML = optHtml;
-      document.getElementById("cmpModelB").innerHTML = optHtml;
+      const brands = getBrands();
+      const brandOptHtml = brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+      document.getElementById("cmpBrandA").innerHTML = brandOptHtml;
+      document.getElementById("cmpBrandB").innerHTML = brandOptHtml;
 
       const cur = getCurrentCar();
       if (cur) {
-        document.getElementById("cmpModelA").value = cur.dongXe;
+        document.getElementById("cmpBrandA").value = cur.hangXe;
+        fillCompareModels("A", cur.dongXe);
         fillCompareVersions("A", cur.phienBan);
-      } else if (models.length) {
+      } else if (brands.length) {
+        fillCompareModels("A");
         fillCompareVersions("A");
       }
 
-      if (preModelB && models.includes(preModelB)) {
-        compareMode = (preModelB === document.getElementById("cmpModelA").value) ? "same" : "diff";
-        updateCompareModeUI();
-        document.getElementById("cmpModelB").value = preModelB;
-        fillCompareVersions("B", preVerB);
+      if (preModelB) {
+        const matchedB = db.cars.find(c => c.dongXe === preModelB);
+        if (matchedB) {
+          compareMode = (matchedB.dongXe === document.getElementById("cmpModelA").value) ? "same" : "diff";
+          document.getElementById("cmpBrandB").value = matchedB.hangXe;
+          fillCompareModels("B", matchedB.dongXe);
+          fillCompareVersions("B", preVerB);
+          updateCompareModeUI();
+        } else {
+          autoPickCarB();
+        }
       } else {
         autoPickCarB();
       }
@@ -945,7 +1012,8 @@
     function syncCompareFromMain() {
       const cur = getCurrentCar();
       if (!cur) return;
-      document.getElementById("cmpModelA").value = cur.dongXe;
+      document.getElementById("cmpBrandA").value = cur.hangXe;
+      fillCompareModels("A", cur.dongXe);
       fillCompareVersions("A", cur.phienBan);
       if (compareMode === "same") autoPickCarB();
       renderCompareTable();
@@ -961,7 +1029,16 @@
     function updateCompareModeUI() {
       document.getElementById("btnModeSame").classList.toggle("active", compareMode === "same");
       document.getElementById("btnModeDiff").classList.toggle("active", compareMode === "diff");
+      document.getElementById("cmpBrandB").disabled = (compareMode === "same");
       document.getElementById("cmpModelB").disabled = (compareMode === "same");
+    }
+
+    function fillCompareModels(side, preferredModel) {
+      const brand = document.getElementById("cmpBrand" + side).value;
+      const selM = document.getElementById("cmpModel" + side);
+      const models = [...new Set(db.cars.filter(c => c.hangXe === brand).map(c => c.dongXe))];
+      selM.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(getShortModelName(m, brand))}</option>`).join("");
+      if (preferredModel && models.includes(preferredModel)) selM.value = preferredModel;
     }
 
     function fillCompareVersions(side, preferredVer) {
@@ -973,22 +1050,34 @@
     }
 
     function autoPickCarB() {
-      const models = [...new Set(db.cars.map(c => c.dongXe))];
+      const brands = getBrands();
+      const brandA = document.getElementById("cmpBrandA").value;
       const modelA = document.getElementById("cmpModelA").value;
       const verA = document.getElementById("cmpVerA").value;
 
       if (compareMode === "same") {
-        document.getElementById("cmpModelB").value = modelA;
+        document.getElementById("cmpBrandB").value = brandA;
+        fillCompareModels("B", modelA);
         const versions = db.cars.filter(c => c.dongXe === modelA);
         const other = versions.find(v => v.phienBan !== verA);
         fillCompareVersions("B", other ? other.phienBan : verA);
       } else {
+        let brandB = document.getElementById("cmpBrandB").value;
+        if (!brandB || !brands.includes(brandB)) brandB = brandA;
         const curModelB = document.getElementById("cmpModelB").value;
-        if (curModelB === modelA && models.length > 1) {
-          const idx = models.indexOf(modelA);
-          const nextModel = models[(idx + 1) % models.length];
-          document.getElementById("cmpModelB").value = nextModel;
-          fillCompareVersions("B");
+
+        if (!curModelB || curModelB === modelA) {
+          if (brandB === brandA && brands.length > 1) {
+            brandB = brands[(brands.indexOf(brandA) + 1) % brands.length];
+            document.getElementById("cmpBrandB").value = brandB;
+            fillCompareModels("B");
+            fillCompareVersions("B");
+          } else {
+            const modelsB = [...new Set(db.cars.filter(c => c.hangXe === brandB).map(c => c.dongXe))];
+            const otherM = modelsB.find(m => m !== modelA) || modelsB[0];
+            fillCompareModels("B", otherM);
+            fillCompareVersions("B");
+          }
         } else {
           fillCompareVersions("B", document.getElementById("cmpVerB").value);
         }
@@ -996,9 +1085,26 @@
       updateCompareModeUI();
     }
 
+    function onCmpBrandAChange() {
+      fillCompareModels("A");
+      fillCompareVersions("A");
+      if (compareMode === "same") autoPickCarB();
+      renderCompareTable();
+    }
+
     function onCmpModelAChange() {
       fillCompareVersions("A");
       if (compareMode === "same") autoPickCarB();
+      renderCompareTable();
+    }
+
+    function onCmpBrandBChange() {
+      fillCompareModels("B");
+      fillCompareVersions("B");
+      const mA = document.getElementById("cmpModelA").value;
+      const mB = document.getElementById("cmpModelB").value;
+      compareMode = (mA === mB) ? "same" : "diff";
+      updateCompareModeUI();
       renderCompareTable();
     }
 
@@ -1012,21 +1118,25 @@
     }
 
     function swapCompareCars() {
+      const bA = document.getElementById("cmpBrandA").value;
       const mA = document.getElementById("cmpModelA").value;
       const vA = document.getElementById("cmpVerA").value;
+      const bB = document.getElementById("cmpBrandB").value;
       const mB = document.getElementById("cmpModelB").value;
       const vB = document.getElementById("cmpVerB").value;
 
-      document.getElementById("cmpModelA").value = mB;
+      document.getElementById("cmpBrandA").value = bB;
+      fillCompareModels("A", mB);
       fillCompareVersions("A", vB);
-      document.getElementById("cmpModelB").value = mA;
+
+      document.getElementById("cmpBrandB").value = bA;
+      fillCompareModels("B", mA);
       fillCompareVersions("B", vA);
       renderCompareTable();
     }
 
-        function normalizeFeatureKey(str) {
+    function normalizeFeatureKey(str) {
       let s = String(str || "").toLowerCase().trim();
-      // Bỏ phần chú thích trong ngoặc nếu phần chính phía trước đủ rõ nghĩa (ví dụ thông số lốp, CarPlay...)
       const withoutParen = s.replace(/\s*\([^)]*\)/g, "").trim();
       if (withoutParen.length >= 8) s = withoutParen;
 
@@ -1062,7 +1172,6 @@
       return { htmlA, htmlB };
     }
 
-
     function renderCompareTable() {
       const wrap = document.getElementById("cmpResultWrap");
       const mA = document.getElementById("cmpModelA").value;
@@ -1078,6 +1187,8 @@
         return;
       }
 
+      const nameA = `${carA.hangXe === "Hyundai" ? "Hyundai " : ""}${carA.dongXe}`;
+      const nameB = `${carB.hangXe === "Hyundai" ? "Hyundai " : ""}${carB.dongXe}`;
       const priceA = parsePrice(carA.giaNiemYet);
       const priceB = parsePrice(carB.giaNiemYet);
       const onRoadA = calcOnRoad(carA, areaKey);
@@ -1094,27 +1205,27 @@
           diffHtml = `Hai phiên bản có <b>cùng mức giá niêm yết</b> (${formatVND(priceA)}).`;
           diffText = `Cùng giá niêm yết: ${formatVND(priceA)}`;
         } else if (diff > 0) {
-          diffHtml = `<b>${esc(carB.dongXe)} ${esc(carB.phienBan)}</b> có giá niêm yết cao hơn <b>${formatVND(diff)}</b> (lăn bánh chênh ~<b>${formatVND(onRoadB - onRoadA)}</b>).`;
-          diffText = `${carB.dongXe} ${carB.phienBan} cao hơn ${formatVND(diff)} (lăn bánh chênh ~${formatVND(onRoadB - onRoadA)})`;
+          diffHtml = `<b>${esc(nameB)} ${esc(carB.phienBan)}</b> có giá niêm yết cao hơn <b>${formatVND(diff)}</b> (lăn bánh chênh ~<b>${formatVND(onRoadB - onRoadA)}</b>).`;
+          diffText = `${nameB} ${carB.phienBan} cao hơn ${formatVND(diff)} (lăn bánh chênh ~${formatVND(onRoadB - onRoadA)})`;
         } else {
-          diffHtml = `<b>${esc(carA.dongXe)} ${esc(carA.phienBan)}</b> có giá niêm yết cao hơn <b>${formatVND(Math.abs(diff))}</b> (lăn bánh chênh ~<b>${formatVND(onRoadA - onRoadB)}</b>).`;
-          diffText = `${carA.dongXe} ${carA.phienBan} cao hơn ${formatVND(Math.abs(diff))} (lăn bánh chênh ~${formatVND(onRoadA - onRoadB)})`;
+          diffHtml = `<b>${esc(nameA)} ${esc(carA.phienBan)}</b> có giá niêm yết cao hơn <b>${formatVND(Math.abs(diff))}</b> (lăn bánh chênh ~<b>${formatVND(onRoadA - onRoadB)}</b>).`;
+          diffText = `${nameA} ${carA.phienBan} cao hơn ${formatVND(Math.abs(diff))} (lăn bánh chênh ~${formatVND(onRoadA - onRoadB)})`;
         }
       }
 
       wrap.innerHTML = `
         ${diffHtml ? `<div class="cmp-diff-banner">💡 ${diffHtml}</div>` : ""}
         <table class="cmp-table">
-          <thead><tr><th>Xe A</th><th>Xe B</th></tr></thead>
+          <thead><tr><th>Xe A (${esc(carA.hangXe)})</th><th>Xe B (${esc(carB.hangXe)})</th></tr></thead>
           <tbody>
             <tr>
               <td>
                 ${thumbA ? `<img class="cmp-thumb" src="${esc(thumbA)}" onclick="openModal('${thumbA.replace(/'/g, "\\'")}')">` : `<div class="cmp-no-img">Chưa có ảnh</div>`}
-                <div class="cmp-car-name">${esc(carA.dongXe)}<br>${esc(carA.phienBan)}</div>
+                <div class="cmp-car-name">${esc(nameA)}<br>${esc(carA.phienBan)}</div>
               </td>
               <td>
                 ${thumbB ? `<img class="cmp-thumb" src="${esc(thumbB)}" onclick="openModal('${thumbB.replace(/'/g, "\\'")}')">` : `<div class="cmp-no-img">Chưa có ảnh</div>`}
-                <div class="cmp-car-name">${esc(carB.dongXe)}<br>${esc(carB.phienBan)}</div>
+                <div class="cmp-car-name">${esc(nameB)}<br>${esc(carB.phienBan)}</div>
               </td>
             </tr>
             <tr class="cmp-section-row"><td colspan="2">Giá niêm yết tham khảo</td></tr>
@@ -1150,16 +1261,16 @@
           </tbody>
         </table>
         <button class="btn-copy-est" onclick="copyCompareSummary()">📋 Copy bảng so sánh gửi khách</button>
-        <div class="calc-note">* Giá lăn bánh mang tính ước tính tham khảo theo khu vực đã chọn, chưa trừ ưu đãi tiền mặt và chưa gồm bảo hiểm thân vỏ.</div>
+        <div class="calc-note">* Giá lăn bánh mang tính ước tính tham khảo theo khu vực đã chọn (xe thuần điện tạm tính trước bạ 0%), chưa trừ ưu đãi tiền mặt và chưa gồm bảo hiểm thân vỏ.</div>
       `;
 
       lastCompareText =
-        `⚖️ SO SÁNH NHANH HYUNDAI\n` +
-        `1️⃣ ${carA.dongXe} ${carA.phienBan}\n` +
+        `⚖️ SO SÁNH NHANH\n` +
+        `1️⃣ ${nameA} ${carA.phienBan}\n` +
         `• Giá niêm yết: ${carA.giaNiemYet || "Liên hệ"}${onRoadA ? ` (Lăn bánh ~${formatVND(onRoadA)})` : ""}\n` +
         (carA.dongCo ? `• Động cơ: ${carA.dongCo}\n` : "") +
         (carA.kichThuoc ? `• Kích thước: ${carA.kichThuoc}\n` : "") +
-        `\n2️⃣ ${carB.dongXe} ${carB.phienBan}\n` +
+        `\n2️⃣ ${nameB} ${carB.phienBan}\n` +
         `• Giá niêm yết: ${carB.giaNiemYet || "Liên hệ"}${onRoadB ? ` (Lăn bánh ~${formatVND(onRoadB)})` : ""}\n` +
         (carB.dongCo ? `• Động cơ: ${carB.dongCo}\n` : "") +
         (carB.kichThuoc ? `• Kích thước: ${carB.kichThuoc}\n` : "") +
@@ -1277,7 +1388,9 @@
       const years = Number(document.getElementById("calcYears").value) || 7;
       const rate = Math.max(0, Number(document.getElementById("calcRate").value) || 0);
 
-      const tax = basePrice * area.tax;
+      const isEV = /vinfast|ioniq|thuần điện/i.test(car.dongXe + " " + (car.dongCo || ""));
+      const taxRate = isEV ? 0 : area.tax;
+      const tax = basePrice * taxRate;
       const plate = area.plate;
       const roadFee = FEE_CONFIG.roadFee;
       const tnds = isLargeCar(car) ? FEE_CONFIG.tnds7 : FEE_CONFIG.tnds5;
@@ -1296,7 +1409,7 @@
 
       box.innerHTML = `
         <div class="res-line"><span>Giá niêm yết</span><span>${formatVND(basePrice)}</span></div>
-        <div class="res-line"><span>Lệ phí trước bạ (${Math.round(area.tax * 100)}%)</span><span>${formatVND(tax)}</span></div>
+        <div class="res-line"><span>Lệ phí trước bạ (${Math.round(taxRate * 100)}%)</span><span>${formatVND(tax)}</span></div>
         <div class="res-line"><span>Phí biển số</span><span>${formatVND(plate)}</span></div>
         <div class="res-line"><span>Phí đường bộ (1 năm)</span><span>${formatVND(roadFee)}</span></div>
         <div class="res-line"><span>BH TNDS bắt buộc</span><span>${formatVND(tnds)}</span></div>
@@ -1314,7 +1427,7 @@
       `;
 
       lastEstimateText =
-        `🚗 DỰ TOÁN ${car.dongXe.toUpperCase()} ${car.phienBan} (${selectedColor})\n` +
+        `🚗 DỰ TOÁN ${car.dongXe.toUpperCase()} ${car.phienBan}${selectedColor ? ` (${selectedColor})` : ""}\n` +
         `• Giá niêm yết: ${formatVND(basePrice)}\n` +
         `• Khu vực: ${area.label}\n` +
         `• Tổng lăn bánh dự kiến: ${formatVND(onRoad)}\n` +
@@ -1368,7 +1481,7 @@
       });
 
       if (!list.length) {
-        galleryWrap.innerHTML = `<div class="empty" style="grid-column:1/-1">Chưa có ảnh cho <b>${esc(m)} ${esc(v)} — ${esc(selectedColor)}</b>.<br>Hãy nạp ảnh từ Web App trên điện thoại.</div>`;
+        galleryWrap.innerHTML = `<div class="empty" style="grid-column:1/-1">Chưa có ảnh cho <b>${esc(m)} ${esc(v)}${selectedColor ? ` — ${esc(selectedColor)}` : ""}</b>.<br>Hãy nạp ảnh từ Web App hoặc chuyển sang tab <b>Thông số / So sánh</b>.</div>`;
         return;
       }
       galleryWrap.innerHTML = list.map(p => `<img src="${esc(p.url)}" loading="lazy" onclick="openModal('${p.url.replace(/'/g, "\\'")}')">`).join("");
@@ -1411,7 +1524,7 @@
 
       const shareUrl = `${base}?xe=${encodeURIComponent(m)}&ban=${encodeURIComponent(v)}&mau=${encodeURIComponent(selectedColor)}`;
       navigator.clipboard.writeText(shareUrl).then(() => {
-        alert("Đã sao chép link xem ảnh & thông số " + m + " " + v + " (" + selectedColor + ") để dán gửi Zalo/Messenger!");
+        alert("Đã sao chép link xem ảnh & thông số " + m + " " + v + (selectedColor ? " (" + selectedColor + ")" : "") + " để dán gửi Zalo/Messenger!");
       });
     }
 
