@@ -1024,21 +1024,44 @@
       renderCompareTable();
     }
 
+        function normalizeFeatureKey(str) {
+      let s = String(str || "").toLowerCase().trim();
+      // Bỏ phần chú thích trong ngoặc nếu phần chính phía trước đủ rõ nghĩa (ví dụ thông số lốp, CarPlay...)
+      const withoutParen = s.replace(/\s*\([^)]*\)/g, "").trim();
+      if (withoutParen.length >= 8) s = withoutParen;
+
+      return s
+        .replace(/^(hệ thống|cụm|trang bị)\s+/g, "")
+        .replace(/\b(cao cấp|dạng|chuẩn qi|bật\/tắt|bật tắt|mập|độ)\b/g, "")
+        .replace(/\bvà\b/g, "&")
+        .replace(/đèn chiếu sáng tự động/g, "đèn pha tự động")
+        .replace(/đèn led định vị ban ngày/g, "đèn ban ngày led")
+        .replace(/điều khiển hành trình thông minh/g, "điều khiển hành trình thích ứng")
+        .replace(/hàng ghế thứ 2/g, "hàng ghế sau")
+        .replace(/cảm biến lùi sau/g, "cảm biến lùi")
+        .replace(/màn hình đa thông tin lcd/g, "màn hình đa thông tin")
+        .replace(/màn hình đa thông tin kỹ thuật số/g, "màn hình đa thông tin full digital")
+        .replace(/[^a-z0-9àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ&]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function renderFeatureCompare(strA, strB) {
       const listA = String(strA || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
       const listB = String(strB || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
-      const normA = new Set(listA.map(x => x.toLowerCase()));
-      const normB = new Set(listB.map(x => x.toLowerCase()));
+      const normA = new Set(listA.map(normalizeFeatureKey));
+      const normB = new Set(listB.map(normalizeFeatureKey));
 
       const htmlA = listA.length
-        ? `<ul class="feature-list">${listA.map(x => `<li><span class="${normB.has(x.toLowerCase()) ? '' : 'cmp-feat-unique'}">${esc(x)}</span></li>`).join("")}</ul>`
+        ? `<ul class="feature-list">${listA.map(x => `<li><span class="${normB.has(normalizeFeatureKey(x)) ? '' : 'cmp-feat-unique'}">${esc(x)}</span></li>`).join("")}</ul>`
         : `<span style="color:#94a3b8">Chưa cập nhật</span>`;
       const htmlB = listB.length
-        ? `<ul class="feature-list">${listB.map(x => `<li><span class="${normA.has(x.toLowerCase()) ? '' : 'cmp-feat-unique'}">${esc(x)}</span></li>`).join("")}</ul>`
+        ? `<ul class="feature-list">${listB.map(x => `<li><span class="${normA.has(normalizeFeatureKey(x)) ? '' : 'cmp-feat-unique'}">${esc(x)}</span></li>`).join("")}</ul>`
         : `<span style="color:#94a3b8">Chưa cập nhật</span>`;
 
       return { htmlA, htmlB };
     }
+
 
     function renderCompareTable() {
       const wrap = document.getElementById("cmpResultWrap");
